@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>📈 Analizador Pro</title>
+<style>
+/* ═══ RESET & BASE ═══════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1E3A5F;--navy2:#2563EB;--navy3:#1D4ED8;
+  --teal:#0891B2;--purple:#7C3AED;
+  --white:#fff;--off:#F8FAFC;--gray:#F1F5F9;
+  --gborder:#E2E8F0;--gtxt:#64748B;--txt:#1E293B;
+  --green:#16A34A;--gbg:#F0FDF4;--gbd:#86EFAC;
+  --blue:#2563EB;--bbg:#EFF6FF;--bbd:#93C5FD;
+  --amber:#D97706;--abg:#FFFBEB;--abd:#FCD34D;
+  --red:#DC2626;--rbg:#FEF2F2;--rbd:#FCA5A5;
+  --gold:#F59E0B;--score-bg:#FEFCE8;
+  --inp-bg:#EFF6FF;--inp-bd:#93C5FD;--inp-txt:#1D4ED8;
+}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:var(--gray);color:var(--txt);min-height:100vh}
+
+/* ═══ NAV ════════════════════════════════════════════ */
+.nav{background:var(--navy);display:flex;align-items:stretch;border-bottom:3px solid var(--navy2);position:sticky;top:0;z-index:300;box-shadow:0 2px 16px rgba(0,0,0,.2)}
+.nav-brand{padding:0 20px;display:flex;align-items:center;gap:9px;border-right:1px solid rgba(255,255,255,.12);min-width:200px}
+.brand-icon{font-size:20px}
+.brand-title{font-size:15px;font-weight:700;color:#fff}
+.brand-sub{font-size:9px;color:#94A3B8;margin-top:1px}
+.nav-tabs{display:flex;flex:1;overflow-x:auto}
+.ntab{padding:0 18px;height:52px;display:flex;align-items:center;font-size:12px;font-weight:600;color:#94A3B8;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap;transition:all .2s;gap:5px;user-select:none}
+.ntab:hover{color:#fff;background:rgba(255,255,255,.07)}
+.ntab.active{color:#fff;border-bottom-color:var(--gold)}
+.nav-right{padding:0 16px;display:flex;align-items:center;gap:8px}
+.nav-score{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;display:none}
+
+/* ═══ PAGES ══════════════════════════════════════════ */
+.page{display:none;min-height:calc(100vh - 55px)}
+.page.active{display:block}
+
+/* ═══ CAPTURE TOP BAR ═══════════════════════════════ */
+.cap-bar{background:#fff;border-bottom:1px solid var(--gborder);padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mode-btn{padding:7px 18px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--gborder);background:transparent;color:var(--gtxt);transition:all .2s}
+.mode-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-add-col{padding:7px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--navy2);background:var(--bbg);color:var(--navy2);display:flex;align-items:center;gap:5px;transition:all .2s}
+.btn-add-col:hover{background:var(--navy2);color:#fff}
+.btn-gen{padding:8px 22px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;background:var(--navy);color:#fff;display:flex;align-items:center;gap:6px;transition:background .2s;margin-left:auto}
+.btn-gen:hover{background:var(--navy2)}
+
+/* ═══ LIST MODE ══════════════════════════════════════ */
+.list-mode{padding:16px 20px}
+.list-tip{background:linear-gradient(135deg,#1E3A5F,#7C3AED);border-radius:10px;padding:12px 18px;margin-bottom:14px;font-size:12px;color:#C4B5FD;line-height:1.6}
+.list-tip strong{color:#fff}
+.list-table-wrap{overflow-x:auto;background:#fff;border-radius:12px;border:1px solid var(--gborder)}
+.list-table{border-collapse:collapse;min-width:100%;font-size:12px}
+.list-table th{background:var(--navy);color:#fff;padding:8px 12px;text-align:left;font-size:10px;font-weight:700;white-space:nowrap;position:sticky;top:0}
+.list-table th.col-hdr{background:#2563EB;text-align:center;min-width:130px}
+.list-table td{padding:0;border-bottom:1px solid var(--gborder)}
+.list-table tr:last-child td{border-bottom:none}
+.list-table tr:nth-child(even) td{background:#F8FAFC}
+.list-table td.field-label{padding:7px 12px;font-size:11px;color:var(--txt);font-weight:600;white-space:nowrap;background:#fff!important;border-right:1px solid var(--gborder);position:sticky;left:0;min-width:160px}
+.list-table td.field-label.section-hdr{background:var(--navy)!important;color:#fff;font-size:10px;font-weight:700;padding:5px 12px;text-transform:uppercase;letter-spacing:.5px}
+.list-table td.auto-cell{background:#F0FDF4!important;text-align:center;font-size:11px;font-weight:700;color:var(--green);padding:5px 8px}
+.list-input{width:100%;padding:6px 8px;border:none;border-left:1px solid var(--gborder);font-size:12px;font-weight:600;color:var(--inp-txt);background:var(--inp-bg);text-align:center;outline:none;transition:background .15s}
+.list-input:focus{background:#DBEAFE}
+.list-input.score-preview{background:var(--score-bg);color:var(--navy);font-weight:700;cursor:default;border-left:1px solid var(--abd)}
+.col-ticker-hdr{display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 0}
+.btn-rm-col{background:none;border:none;color:#FCA5A5;cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
+.btn-rm-col:hover{color:#DC2626}
+.source-badge{font-size:9px;color:var(--navy2);font-weight:600;margin-left:4px;text-decoration:none}
+.source-badge:hover{text-decoration:underline}
+
+/* ═══ FORM MODE ══════════════════════════════════════ */
+.form-mode{padding:16px 20px;max-width:1200px}
+.asset-tabs{display:flex;gap:0;border-bottom:1px solid var(--gborder);margin-bottom:16px;overflow-x:auto}
+.asset-tab{padding:9px 18px;font-size:12px;font-weight:700;cursor:pointer;color:var(--gtxt);border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.asset-tab.active{color:var(--navy2);border-bottom-color:var(--navy2)}
+.asset-tab .atab-score{font-size:10px;font-weight:700;border-radius:20px;padding:1px 7px;margin-left:5px}
+.form-section{background:#fff;border-radius:10px;border:1px solid var(--gborder);margin-bottom:10px;overflow:hidden}
+.fs-hdr{background:var(--navy);padding:9px 16px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.fs-hdr .fi{font-size:14px}
+.fs-hdr .ft{font-size:11px;font-weight:700;color:#fff;flex:1}
+.fs-hdr .fsub{font-size:9px;color:#94A3B8}
+.fs-hdr .farr{font-size:11px;color:#94A3B8;transition:transform .2s}
+.form-section.collapsed .farr{transform:rotate(-90deg)}
+.form-section.collapsed .fs-body{display:none}
+.fs-body{padding:14px 16px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:3px}
+.auto-badge{font-size:9px;background:var(--green);color:#fff;border-radius:20px;padding:1px 6px;font-weight:700}
+.fld input,.fld select,.fld textarea{padding:7px 10px;border:1.5px solid var(--gborder);border-radius:7px;font-size:12px;color:var(--txt);background:#F8FAFC;outline:none;transition:all .2s;font-family:inherit}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--navy2);background:var(--inp-bg)}
+.fld input::placeholder{color:#CBD5E1}
+.fld .hint{font-size:9px;color:#94A3B8;line-height:1.4}
+.fld .hint a{color:var(--navy2);text-decoration:none}
+.auto-display{padding:7px 10px;border:1.5px solid var(--gbd);border-radius:7px;font-size:12px;font-weight:700;color:var(--green);background:var(--gbg);min-height:33px;display:flex;align-items:center}
+.f-ws{display:grid;grid-template-columns:1fr 42px;gap:5px;align-items:end}
+.iscore{height:33px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:1.5px solid var(--gborder);transition:all .3s}
+/* Stars */
+.ir{display:grid;grid-template-columns:1fr 190px 45px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--gborder)}
+.ir:last-child{border-bottom:none}
+.stars{display:flex;gap:2px}
+.star{font-size:15px;cursor:pointer;color:#E2E8F0;user-select:none;transition:color .1s}
+.star.on{color:var(--gold)}
+/* Checklist */
+.cl-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--gborder);font-size:11px}
+.cl-item:last-child{border-bottom:none}
+.cl-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--navy2);flex-shrink:0;cursor:pointer;margin-top:1px}
+.cl-pts{font-size:10px;font-weight:700;color:var(--green);margin-left:auto;flex-shrink:0}
+/* Hist table in form */
+.ht{width:100%;border-collapse:collapse;font-size:11px}
+.ht th{background:var(--navy);color:#fff;padding:6px 8px;text-align:center;font-weight:700}
+.ht th:first-child{text-align:left}
+.ht td{padding:4px 5px;border-bottom:1px solid var(--gborder)}
+.ht tr:nth-child(even) td{background:#F8FAFC}
+.ht td:first-child{font-size:10px;font-weight:700;color:var(--navy);padding-left:8px;white-space:nowrap}
+.ht td.auto-td{background:var(--gbg)!important;color:var(--green);font-weight:700;text-align:center;font-size:10px}
+.ht input{width:100%;padding:4px 6px;border:1.5px solid var(--gborder);border-radius:5px;font-size:11px;text-align:center;background:#F8FAFC;outline:none;font-family:inherit}
+.ht input:focus{border-color:var(--navy2);background:var(--inp-bg)}
+
+/* ═══ DASHBOARD ══════════════════════════════════════ */
+.dash-wrap{padding:16px 20px;display:flex;flex-direction:column;gap:12px;max-width:1400px}
+.dash-tabs{background:#fff;border-bottom:1px solid var(--gborder);display:flex;gap:0;overflow-x:auto;padding:0 20px;position:sticky;top:55px;z-index:200}
+.dtab{padding:11px 16px;font-size:12px;font-weight:700;cursor:pointer;color:var(--gtxt);border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.dtab.active{color:var(--navy2);border-bottom-color:var(--navy2)}
+.dtab .dscore{font-size:10px;font-weight:700;border-radius:20px;padding:1px 7px}
+.card{background:#fff;border-radius:12px;border:1px solid var(--gborder);overflow:hidden}
+.chdr{background:var(--navy);padding:8px 14px;display:grid;gap:6px;align-items:center}
+.chdr span{font-size:10px;font-weight:700;color:#fff;text-align:center}
+.chdr span:first-child{text-align:left}
+.r2{display:grid;grid-template-columns:1fr 280px;gap:12px}
+.kpig{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.kbox{border-radius:10px;padding:9px 5px;text-align:center;border-top:3px solid transparent;transition:transform .2s}
+.kbox:hover{transform:translateY(-2px)}
+.mg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mrow{display:grid;gap:5px;padding:6px 12px;border-bottom:1px solid #F1F5F9;align-items:center;font-size:11px}
+.mrow:last-child{border-bottom:none}
+.cg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px}
+.cw{background:#F8FAFC;border-radius:8px;padding:8px}
+.ctitle{font-size:10px;font-weight:600;color:var(--gtxt);margin-bottom:5px;display:flex;justify-content:space-between}
+.irow-d{display:grid;grid-template-columns:1fr 55px 38px 55px;gap:5px;padding:6px 12px;border-bottom:1px solid #F1F5F9;align-items:center;font-size:11px}
+.irow-d:last-child{border-bottom:none}
+.pt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:11px}
+.pt-box{background:#F8FAFC;border-radius:8px;padding:10px;text-align:center}
+.risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px}
+.risk-item{background:#F8FAFC;border-radius:8px;padding:9px;display:flex;gap:7px;align-items:flex-start}
+.grow{display:flex;align-items:center;gap:7px;padding:5px 12px;border-bottom:1px solid #F1F5F9;font-size:11px}
+.grow:last-child{border-bottom:none}
+.gb{font-size:10px;font-weight:700;border-radius:20px;padding:2px 10px}
+.foot{text-align:center;font-size:10px;color:#94A3B8;padding:8px 0 3px;border-top:1px solid var(--gborder);margin:0 20px}
+
+/* ═══ COMPARATIVA ═══════════════════════════════════ */
+.comp-banner{background:linear-gradient(135deg,var(--navy),var(--purple));border-radius:12px;padding:18px 22px;margin-bottom:14px}
+.alloc-bar{height:8px;background:#F1F5F9;border-radius:20px;overflow:hidden;margin-top:5px}
+.alloc-fill{height:100%;border-radius:20px;transition:width .6s}
+.rank-table{width:100%;border-collapse:collapse;font-size:11px}
+.rank-table th{background:var(--navy);color:#fff;padding:8px 10px;text-align:center;font-weight:700;white-space:nowrap}
+.rank-table td{padding:7px 10px;text-align:center;border-bottom:1px solid #F1F5F9}
+.rank-table tr:nth-child(even) td{background:#F8FAFC}
+
+/* ═══ HISTORIAL ══════════════════════════════════════ */
+.hw{max-width:900px;margin:0 auto;padding:20px}
+.hist-card{background:#fff;border-radius:10px;border:1px solid var(--gborder);padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:box-shadow .2s}
+.hist-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.08)}
+
+/* ═══ GUIA ═══════════════════════════════════════════ */
+.gw{max-width:880px;margin:0 auto;padding:20px}
+.g-banner{background:var(--navy);border-radius:12px;padding:20px 24px;margin-bottom:16px}
+.gcat-title{font-size:10px;font-weight:700;color:var(--navy2);text-transform:uppercase;letter-spacing:1px;margin:14px 0 8px;padding-left:3px}
+.gc{background:#fff;border-radius:10px;border:1px solid var(--gborder);margin-bottom:7px;overflow:hidden}
+.gc-h{padding:11px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:9px;transition:background .15s}
+.gc-h:hover{background:#F8FAFC}
+.gc-hl{display:flex;align-items:center;gap:9px}
+.gc-tag{font-size:10px;font-weight:700;border-radius:20px;padding:2px 9px;flex-shrink:0}
+.gc-name{font-size:12px;font-weight:700;color:var(--txt)}
+.gc-arr{font-size:12px;color:#94A3B8;transition:transform .2s}
+.gc.open .gc-arr{transform:rotate(180deg)}
+.gc-b{display:none;padding:0 14px 13px;border-top:1px solid #F1F5F9}
+.gc.open .gc-b{display:block}
+.gdef{font-size:12px;color:var(--txt);line-height:1.7;margin:10px 0 9px}
+.gsrc{display:flex;align-items:flex-start;gap:6px;background:#F8FAFC;border-radius:7px;padding:7px 10px;margin-bottom:5px;font-size:11px;color:#475569;line-height:1.5}
+.gsrc a{color:var(--navy2);text-decoration:none;font-weight:700}
+.gdot{width:5px;height:5px;border-radius:50%;background:var(--navy2);flex-shrink:0;margin-top:5px}
+.gsr{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.gsr-range{font-size:10px;font-weight:700;color:var(--txt);min-width:72px}
+.gsr-badge{font-size:9px;font-weight:700;border-radius:20px;padding:2px 8px}
+.gsr-desc{font-size:10px;color:var(--gtxt)}
+.gex{margin-top:9px;padding:8px 11px;background:var(--bbg);border-radius:7px;font-size:11px;color:#1D4ED8;border-left:3px solid var(--navy2);line-height:1.6}
+.src-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:9px}
+.src-box{background:#F8FAFC;border-radius:8px;padding:11px;border:1px solid var(--gborder)}
+
+/* ═══ EMPTY / UTILS ══════════════════════════════════ */
+.empty-state{padding:60px 20px;text-align:center}
+.btn-sm{padding:7px 15px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--gborder);background:transparent;color:var(--gtxt)}
+.btn-sm:hover{background:#F1F5F9}
+.btn-danger{border-color:#FCA5A5;color:var(--red)}
+.tag{display:inline-block;font-size:10px;font-weight:700;border-radius:20px;padding:2px 9px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#10B981;animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.spinner{width:44px;height:44px;border:4px solid var(--bbd);border-top:4px solid var(--navy2);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:900px){.r2,.mg2,.fg2{grid-template-columns:1fr}.kpig{grid-template-columns:repeat(3,1fr)}.pt-grid,.risk-grid{grid-template-columns:1fr 1fr}.ir{grid-template-columns:1fr}}
+@media(max-width:600px){.kpig{grid-template-columns:repeat(2,1fr)}.dash-wrap,.form-mode,.list-mode{padding:10px}.pt-grid{grid-template-columns:1fr 1fr}.mg2{grid-template-columns:1fr}}
+
+/* ═══ QUICK CAPTURE MODAL ═══════════════════════════ */
+.qc-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.qc-modal{background:#fff;border-radius:16px;width:100%;max-width:720px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.qc-hdr{background:linear-gradient(135deg,#1E3A5F,#7C3AED);padding:18px 22px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between}
+.qc-body{padding:22px}
+.qc-step{margin-bottom:18px}
+.qc-step-title{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.qc-step-num{width:20px;height:20px;border-radius:50%;background:#1E3A5F;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ticker-pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.ticker-pill{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid #E2E8F0;background:#F8FAFC;color:#475569;transition:all .15s;user-select:none}
+.ticker-pill:hover{border-color:#2563EB;background:#EFF6FF;color:#2563EB}
+.ticker-pill.selected{border-color:#1E3A5F;background:#1E3A5F;color:#fff}
+.ticker-pill.etf-pill{border-color:#E2E8F0}
+.ticker-pill.etf-pill.selected{border-color:#7C3AED;background:#7C3AED;color:#fff}
+.qc-custom-input{display:flex;gap:7px;margin-top:6px}
+.qc-custom-input input{flex:1;padding:8px 12px;border:1.5px solid #E2E8F0;border-radius:8px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;outline:none;color:#1E3A5F}
+.qc-custom-input input:focus{border-color:#2563EB;background:#EFF6FF}
+.qc-custom-input button{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:none;background:#2563EB;color:#fff}
+.qc-paste-area{width:100%;min-height:160px;padding:12px;border:2px dashed #BFDBFE;border-radius:10px;font-size:11px;font-family:'Courier New',monospace;color:#1E293B;background:#F8FAFC;resize:vertical;outline:none;transition:border-color .2s}
+.qc-paste-area:focus{border-color:#2563EB;background:#EFF6FF}
+.qc-paste-area::placeholder{color:#94A3B8;font-family:'Segoe UI',sans-serif;font-size:12px}
+.qc-result{margin-top:14px;background:#F0FDF4;border:1px solid #86EFAC;border-radius:10px;padding:12px 16px;display:none}
+.qc-result-title{font-size:11px;font-weight:700;color:#16A34A;margin-bottom:8px}
+.qc-result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.qc-result-item{background:#fff;border-radius:6px;padding:6px 10px;border:1px solid #BBF7D0;display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.qc-result-key{color:#475569;font-weight:500}
+.qc-result-val{color:#16A34A;font-weight:700}
+.qc-err{margin-top:10px;padding:9px 13px;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;font-size:11px;color:#DC2626;display:none}
+.qc-footer{display:flex;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid #F1F5F9}
+.btn-qc-apply{flex:1;padding:11px;background:#1E3A5F;color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+.btn-qc-apply:hover{background:#2563EB}
+.btn-qc-cancel{padding:11px 20px;background:transparent;color:#64748B;border:1px solid #E2E8F0;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+.qc-detected-cols{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qc-col-badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE}
+.qc-col-badge.etf-col{background:#EDE9FE;color:#7C3AED;border-color:#C4B5FD}
+
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══════════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-brand">
+    <span class="brand-icon">📈</span>
+    <div><div class="brand-title">Analizador Pro</div><div class="brand-sub">Herramienta de inversión</div></div>
+  </div>
+  <div class="nav-tabs">
+    <div class="ntab active" onclick="goPage('captura')">✏️ Captura</div>
+    <div class="ntab" onclick="goPage('dashboard')">📊 Dashboard</div>
+    <div class="ntab" onclick="goPage('historial')">🗂 Historial</div>
+    <div class="ntab" onclick="goPage('guia')">📚 Guía</div>
+  </div>
+  <div class="nav-right">
+    <div id="navScoreWrap" style="display:none;display:flex;align-items:center;gap:6px">
+      <div class="live-dot"></div>
+      <div id="navScore" class="nav-score"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ PÁGINA: CAPTURA ═══════════════════════════════ -->
+<div class="page active" id="page-captura">
+
+  <!-- Barra de control -->
+  <div class="cap-bar">
+    <div style="display:flex;gap:6px;align-items:center">
+      <div class="live-dot"></div>
+      <span style="font-size:11px;color:var(--gtxt);font-weight:500">Tiempo real</span>
+    </div>
+    <button class="mode-btn active" id="btnModeList" onclick="setMode('list')">📋 Lista Rápida</button>
+    <button class="mode-btn" id="btnModeForm" onclick="setMode('form')">📝 Formulario</button>
+    <button class="btn-add-col" onclick="addAsset()">+ Agregar activo</button>
+    <button class="btn-add-col" onclick="openQC()" style="border-color:#7C3AED;background:#F5F3FF;color:#7C3AED">⚡ Captura Rápida</button>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      <div style="display:flex;gap:6px;align-items:center">
+        <label style="font-size:11px;font-weight:700;color:var(--gtxt);white-space:nowrap">💼 Acciones $</label>
+        <input id="montoStocks" type="number" step="0.01" placeholder="500.00" oninput="liveUpdate()"
+          style="width:90px;padding:6px 8px;border:1.5px solid var(--bbd);border-radius:7px;font-size:12px;font-weight:700;color:var(--inp-txt);background:var(--inp-bg);outline:none"/>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <label style="font-size:11px;font-weight:700;color:var(--gtxt);white-space:nowrap">📦 ETFs $</label>
+        <input id="montoEtfs" type="number" step="0.01" placeholder="300.00" oninput="liveUpdate()"
+          style="width:90px;padding:6px 8px;border:1.5px solid #C4B5FD;border-radius:7px;font-size:12px;font-weight:700;color:#4C1D95;background:#F5F3FF;outline:none"/>
+      </div>
+      <button class="btn-gen" onclick="generateDash()">🚀 Generar Dashboard</button>
+    </div>
+  </div>
+
+  <!-- MODO LISTA -->
+  <div class="list-mode" id="modeList">
+    <div class="list-tip">
+      <strong>💡 Modo Lista Rápida:</strong> Pídele a Claude en el chat: <em>"Dame los datos de NVDA, MSFT y V en formato lista"</em> — te los dará en columnas y podrás copiarlos aquí rápidamente. Las celdas verdes se calculan automáticamente.
+    </div>
+    <div class="list-table-wrap">
+      <table class="list-table" id="listTable">
+        <thead id="listHead"></thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODO FORMULARIO -->
+  <div class="form-mode" id="modeForm" style="display:none">
+    <div class="asset-tabs" id="assetTabs"></div>
+    <div id="formContainer"></div>
+  </div>
+</div>
+
+<!-- ══ PÁGINA: DASHBOARD ══════════════════════════════ -->
+<div class="page" id="page-dashboard">
+  <div id="dashTabs" class="dash-tabs" style="display:none"></div>
+  <div id="dashEmpty" class="empty-state">
+    <div style="font-size:46px;margin-bottom:14px">📊</div>
+    <div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:7px">Sin datos aún</div>
+    <div style="font-size:12px;color:#94A3B8;margin-bottom:18px">Llena los datos en <strong>Captura</strong> y presiona <strong>Generar Dashboard</strong></div>
+    <button class="btn-gen" onclick="goPage('captura')" style="margin:0 auto;max-width:200px">✏️ Ir a Captura</button>
+  </div>
+  <div id="dashPanels"></div>
+</div>
+
+<!-- ══ PÁGINA: HISTORIAL ══════════════════════════════ -->
+<div class="page" id="page-historial">
+<div class="hw">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div>
+      <div style="font-size:17px;font-weight:700;color:var(--navy)">🗂 Historial</div>
+      <div style="font-size:11px;color:#94A3B8;margin-top:2px">Guardado en tu navegador</div>
+    </div>
+    <button class="btn-sm btn-danger" onclick="clearHist()">Limpiar historial</button>
+  </div>
+  <div id="histList"></div>
+</div>
+</div>
+
+<!-- ══ PÁGINA: GUÍA ═══════════════════════════════════ -->
+<div class="page" id="page-guia">
+<div class="gw">
+  <div class="g-banner">
+    <div style="font-size:20px;font-weight:700;color:#fff;margin-bottom:5px">📚 Guía & Glosario Completo</div>
+    <div style="font-size:12px;color:#94A3B8;line-height:1.6">Cada métrica explicada: qué significa, cómo interpretarla, dónde encontrarla con links directos y ejemplos reales.</div>
+  </div>
+
+  <div class="list-tip" style="margin-bottom:14px">
+    <strong>📋 Cómo pedir los datos a Claude:</strong><br/>
+    Escribe en el chat: <em>"Dame los datos de NVDA y MSFT en formato lista para mi analizador"</em><br/>
+    Claude te dará una tabla con columnas — una por acción — lista para copiar al modo Lista Rápida.
+  </div>
+
+  <div class="gcat-title">📊 Valuación</div>
+  <div class="gc" id="gc_pe"><div class="gc-h" onclick="tg('gc_pe')"><div class="gc-hl"><span class="gc-tag" style="color:var(--blue);background:var(--bbg)">P/E Ratio</span><span class="gc-name">Price to Earnings — Precio por $1 de ganancia</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Ideal: &lt; 25</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">El P/E te dice <strong>cuánto pagas por cada $1 de ganancia anual</strong>. P/E 44 → pagas $44 por cada $1 de utilidad. Un P/E bajo puede indicar que está barata; uno alto puede reflejar grandes expectativas de crecimiento. <strong>Nunca lo uses solo — acompáñalo del PEG y del P/E vs sector.</strong></p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Yahoo Finance:</strong> Busca el ticker → Summary → "Trailing P/E" (o "PE Ratio TTM"). También en Statistics. <a href="https://finance.yahoo.com" target="_blank">finance.yahoo.com →</a></div></div>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Macrotrends:</strong> "[Ticker] PE ratio" para ver el histórico año a año. <a href="https://macrotrends.net" target="_blank">macrotrends.net →</a></div></div>
+  <div style="margin-top:9px"><div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:5px">Escala de calificación:</div>
+  <div class="gsr"><span class="gsr-range">&lt; 15</span><span class="gsr-badge" style="color:var(--green);background:var(--gbg)">10 pts</span><span class="gsr-desc">Muy barata</span></div>
+  <div class="gsr"><span class="gsr-range">15 – 20</span><span class="gsr-badge" style="color:var(--blue);background:var(--bbg)">8 pts</span><span class="gsr-desc">Precio razonable</span></div>
+  <div class="gsr"><span class="gsr-range">20 – 25</span><span class="gsr-badge" style="color:var(--amber);background:var(--abg)">6 pts</span><span class="gsr-desc">Cara pero aceptable</span></div>
+  <div class="gsr"><span class="gsr-range">&gt; 35</span><span class="gsr-badge" style="color:var(--red);background:var(--rbg)">2 pts</span><span class="gsr-desc">Muy cara</span></div></div>
+  <div class="gex">💡 NVDA tiene P/E ~44. Parece caro, pero con PEG 0.68 su crecimiento lo justifica. MSFT ~35, V ~28.</div></div></div>
+
+  <div class="gc" id="gc_peg"><div class="gc-h" onclick="tg('gc_peg')"><div class="gc-hl"><span class="gc-tag" style="color:var(--blue);background:var(--bbg)">PEG Ratio</span><span class="gc-name">P/E ajustado por crecimiento — más justo que el P/E solo</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Ideal: &lt; 1.0</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">PEG = P/E ÷ Tasa de crecimiento esperada. <strong>No todas las empresas con P/E alto son caras.</strong> NVDA con P/E 44 y crecimiento del 65% tiene PEG 0.68 — técnicamente barata respecto a su crecimiento.</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Yahoo Finance:</strong> Statistics → "PEG Ratio (5yr expected)". <a href="https://finance.yahoo.com" target="_blank">finance.yahoo.com →</a></div></div>
+  <div class="gex">💡 Peter Lynch: "PEG &lt; 1 es una ganga". NVDA hoy tiene PEG 0.68 — una razón clave por la que sigue atractiva pese al P/E alto.</div></div></div>
+
+  <div class="gc" id="gc_pesec"><div class="gc-h" onclick="tg('gc_pesec')"><div class="gc-hl"><span class="gc-tag" style="color:var(--blue);background:var(--bbg)">P/E vs Sector</span><span class="gc-name">¿Cara o barata vs su sector? — Se calcula automáticamente</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Ideal: &lt; 1.0</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">Divide el P/E de tu empresa entre el P/E promedio de su sector. Resultado &lt; 1.0 = más barata que el promedio. <strong>La app lo calcula automáticamente</strong> cuando seleccionas el sector y pones el P/E.</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Promedio por sector usado por la app:</strong> Technology=28 · Healthcare=22 · Financial Services=14 · Consumer=23 · Industrials=21 · Energy=13 · Real Estate=35 · Utilities=18</div></div>
+  <div class="gex">💡 NVDA con P/E 44 en Technology (PE promedio 28) = ratio 1.57. Cara vs sector, pero su crecimiento lo justifica. Siempre revisa junto con el PEG.</div></div></div>
+
+  <div class="gc" id="gc_dcf"><div class="gc-h" onclick="tg('gc_dcf')"><div class="gc-hl"><span class="gc-tag" style="color:var(--blue);background:var(--bbg)">DCF</span><span class="gc-name">Discounted Cash Flow — Valor intrínseco calculado automáticamente</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Ideal: &gt; 20%</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef"><strong>La app calcula un DCF simplificado automáticamente</strong> con los datos que capturas: toma el FCF más reciente, lo proyecta 5 años con tu tasa de crecimiento histórica y lo descuenta al 10% anual. El resultado te dice si la acción está cara o barata vs su valor intrínseco estimado.</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Para DCF más detallado:</strong> Simply Wall St lo hace visual y automático. <a href="https://simplywall.st" target="_blank">simplywall.st →</a></div></div>
+  <div class="gex">💡 El DCF es una estimación. Úsalo como referencia junto con otras métricas. El margen de seguridad ideal según Benjamin Graham es mayor al 25%.</div></div></div>
+
+  <div class="gcat-title">💰 Rentabilidad</div>
+  <div class="gc" id="gc_roe"><div class="gc-h" onclick="tg('gc_roe')"><div class="gc-hl"><span class="gc-tag" style="color:var(--green);background:var(--gbg)">ROE</span><span class="gc-name">Return on Equity — Retorno sobre Capital Propio</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Ideal: &gt; 15%</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">Por cada $100 de capital propio, ¿cuánto genera la empresa? ROE 120% (NVDA) = por cada $100 de capital, genera $120. Métrica favorita de Buffett — busca empresas con ROE mayor a 15% de forma consistente.</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Yahoo Finance:</strong> Statistics → "Return on Equity (ttm)". <a href="https://finance.yahoo.com" target="_blank">finance.yahoo.com →</a></div></div>
+  <div class="gex">💡 ROE muy alto puede ser por mucha deuda (infla artificialmente el ROE). Siempre revisa junto con D/E. NVDA≈120%, V≈45%, MSFT≈38%.</div></div></div>
+
+  <div class="gc" id="gc_margen"><div class="gc-h" onclick="tg('gc_margen')"><div class="gc-hl"><span class="gc-tag" style="color:var(--green);background:var(--gbg)">Margen Neto</span><span class="gc-name">De cada $100 de ventas, ¿cuánto queda como ganancia?</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Ideal: &gt; 10%</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">Porcentaje de ventas que se convierte en ganancia neta después de pagar TODO. Margen alto = poder de precio o eficiencia superior.</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Macrotrends:</strong> "[Ticker] net profit margin". <a href="https://macrotrends.net" target="_blank">macrotrends.net →</a></div></div>
+  <div class="gex">💡 Tecnología tiene márgenes altos (NVDA≈55%, MSFT≈35%). Retail tiene márgenes bajos (Walmart≈2.5%). Siempre compara vs el mismo sector.</div></div></div>
+
+  <div class="gcat-title">🏦 Solidez Financiera</div>
+  <div class="gc" id="gc_de"><div class="gc-h" onclick="tg('gc_de')"><div class="gc-hl"><span class="gc-tag" style="color:#0891B2;background:#E0F2FE">D/E</span><span class="gc-name">Deuda/Patrimonio — ¿Cuánta deuda tiene vs su capital?</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Ideal: &lt; 1.0</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">D/E 0.5 → por cada $1 de capital propio, debe $0.50. Deuda excesiva es peligrosa en períodos de tasas altas.</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Yahoo Finance:</strong> Statistics → "Total Debt/Equity (mrq)". <a href="https://finance.yahoo.com" target="_blank">finance.yahoo.com →</a></div></div>
+  <div class="gex">💡 Utilities y Real Estate tienen deuda estructuralmente alta — es normal en esos sectores. Para tecnología, D/E menor a 0.5 es ideal.</div></div></div>
+
+  <div class="gc" id="gc_beta"><div class="gc-h" onclick="tg('gc_beta')"><div class="gc-hl"><span class="gc-tag" style="color:#0891B2;background:#E0F2FE">Beta</span><span class="gc-name">Volatilidad vs el mercado (S&P 500)</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Ideal: 0.8–1.2</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">Beta 1.0 = se mueve igual que el mercado. Beta 1.65 (NVDA) = si el mercado sube 10%, NVDA sube ~16.5%. Mayor Beta = mayor volatilidad y mayor recompensa potencial.</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Yahoo Finance:</strong> Summary → "Beta (5Y Monthly)". <a href="https://finance.yahoo.com" target="_blank">finance.yahoo.com →</a></div></div>
+  <div class="gex">💡 V≈0.93 (defensiva), MSFT≈0.90, NVDA≈1.65 (volátil). Si quieres dormir tranquilo, busca Beta menor a 1.2.</div></div></div>
+
+  <div class="gc" id="gc_cr"><div class="gc-h" onclick="tg('gc_cr')"><div class="gc-hl"><span class="gc-tag" style="color:#0891B2;background:#E0F2FE">Current Ratio</span><span class="gc-name">¿Puede pagar sus deudas de corto plazo?</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Ideal: &gt; 1.5</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">Activos corrientes ÷ Pasivos corrientes. CR &gt; 1 = puede pagar sus deudas de corto plazo. CR &lt; 1 = señal de alerta de liquidez.</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Yahoo Finance:</strong> Statistics → "Current Ratio (mrq)". <a href="https://finance.yahoo.com" target="_blank">finance.yahoo.com →</a></div></div></div></div>
+
+  <div class="gcat-title">📈 Crecimiento — Se calculan automáticamente del histórico</div>
+  <div class="gc" id="gc_auto"><div class="gc-h" onclick="tg('gc_auto')"><div class="gc-hl"><span class="gc-tag" style="color:var(--green);background:var(--gbg)">AUTO</span><span class="gc-name">Crec. EPS, Ingresos, FCF y Deuda — calculados del histórico que capturas</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Ideal: &gt; 10%</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">Al llenar el Histórico Financiero (2021-2025), la app calcula automáticamente el crecimiento promedio de EPS, Ingresos, FCF y Deuda, además de la volatilidad de las utilidades y el FCF Yield.</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Macrotrends EPS:</strong> "[Ticker] EPS earnings per share" — valores anuales. <a href="https://macrotrends.net" target="_blank">macrotrends.net →</a></div></div>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Macrotrends Revenue:</strong> "[Ticker] revenue" o "[Ticker] annual revenue". <a href="https://macrotrends.net" target="_blank">macrotrends.net →</a></div></div>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Macrotrends FCF:</strong> "[Ticker] free cash flow". <a href="https://macrotrends.net" target="_blank">macrotrends.net →</a></div></div>
+  <div class="gex">💡 Esta es la sección más poderosa. Con 5 años de histórico obtienes 6 métricas adicionales calculadas automáticamente con precisión.</div></div></div>
+
+  <div class="gcat-title">✨ Intangibles & Calidad</div>
+  <div class="gc" id="gc_moat"><div class="gc-h" onclick="tg('gc_moat')"><div class="gc-hl"><span class="gc-tag" style="color:var(--amber);background:var(--abg)">Moat</span><span class="gc-name">Ventaja Competitiva — ¿Qué tan difícil es competir contra ella?</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">1–10</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">5 tipos de moat: Efectos de red (Visa), Costos de cambio (Microsoft), Activos intangibles (patentes), Ventaja de costos (Amazon), Escala eficiente. Pregunta: ¿Podría alguien con $1 billón competir y ganarle en 5 años?</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Morningstar:</strong> Rating oficial "Wide/Narrow/No Moat". <a href="https://morningstar.com" target="_blank">morningstar.com →</a></div></div>
+  <div class="gex">💡 NVDA = Wide Moat (patentes GPU + ecosistema CUDA). Visa = Wide Moat (red de pagos global con efecto de red insuperable).</div></div></div>
+
+  <div class="gcat-title">📊 ETFs — Métricas específicas</div>
+  <div class="gc" id="gc_etf"><div class="gc-h" onclick="tg('gc_etf')"><div class="gc-hl"><span class="gc-tag" style="color:var(--purple);background:#EDE9FE">ETF</span><span class="gc-name">Expense Ratio, Rendimiento histórico, Sharpe, Holdings</span></div><div style="display:flex;align-items:center;gap:9px"><span style="font-size:10px;color:#94A3B8">Expense &lt; 0.2%</span><span class="gc-arr">▼</span></div></div>
+  <div class="gc-b"><p class="gdef">Los ETFs no tienen P/E ni ROE como acciones. Sus métricas propias son: Expense Ratio (costo anual), rendimiento 1/3/5/10 años, Sharpe Ratio (rendimiento ajustado por riesgo), Beta, y distribución por sector y holdings.</p>
+  <div class="gsrc"><div class="gdot"></div><div><strong>Yahoo Finance:</strong> Summary y Performance para rendimientos y expense ratio. <a href="https://finance.yahoo.com" target="_blank">finance.yahoo.com →</a></div></div>
+  <div class="gsrc"><div class="gdot"></div><div><strong>ETF Database:</strong> Datos completos de cualquier ETF. <a href="https://etfdb.com" target="_blank">etfdb.com →</a></div></div>
+  <div class="gex">💡 QQQM expense ratio 0.15% vs QQQ 0.20% — mismo índice, menor costo. VNQ sigue el índice MSCI US REIT, ideal para exposición a bienes raíces sin comprar propiedades.</div></div></div>
+
+  <!-- Fuentes -->
+  <div class="gcat-title">🌐 Directorio de Fuentes</div>
+  <div class="src-grid">
+    <div class="src-box"><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:3px">📊 Yahoo Finance</div><div style="font-size:10px;color:var(--gtxt);margin-bottom:7px;line-height:1.4">P/E, PEG, Beta, ROE, ROA, D/E, Current Ratio, Precio, Market Cap, Dividendo</div><a href="https://finance.yahoo.com" target="_blank" style="font-size:10px;font-weight:700;color:var(--navy2);text-decoration:none">finance.yahoo.com →</a></div>
+    <div class="src-box"><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:3px">📈 Macrotrends</div><div style="font-size:10px;color:var(--gtxt);margin-bottom:7px;line-height:1.4">Histórico Revenue, Net Income, EPS, FCF, Deuda, Márgenes, ROE</div><a href="https://macrotrends.net" target="_blank" style="font-size:10px;font-weight:700;color:var(--navy2);text-decoration:none">macrotrends.net →</a></div>
+    <div class="src-box"><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:3px">🔍 Finviz</div><div style="font-size:10px;color:var(--gtxt);margin-bottom:7px;line-height:1.4">Screener, P/E vs sector, todos los datos en una pantalla</div><a href="https://finviz.com" target="_blank" style="font-size:10px;font-weight:700;color:var(--navy2);text-decoration:none">finviz.com →</a></div>
+    <div class="src-box"><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:3px">💎 Simply Wall St</div><div style="font-size:10px;color:var(--gtxt);margin-bottom:7px;line-height:1.4">DCF visual, análisis cualitativo, radar de riesgos</div><a href="https://simplywall.st" target="_blank" style="font-size:10px;font-weight:700;color:var(--navy2);text-decoration:none">simplywall.st →</a></div>
+    <div class="src-box"><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:3px">⭐ Morningstar</div><div style="font-size:10px;color:var(--gtxt);margin-bottom:7px;line-height:1.4">Rating de Moat, análisis fundamental profundo</div><a href="https://morningstar.com" target="_blank" style="font-size:10px;font-weight:700;color:var(--navy2);text-decoration:none">morningstar.com →</a></div>
+    <div class="src-box"><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:3px">📦 ETF Database</div><div style="font-size:10px;color:var(--gtxt);margin-bottom:7px;line-height:1.4">Expense ratio, holdings, rendimiento, comparación de ETFs</div><a href="https://etfdb.com" target="_blank" style="font-size:10px;font-weight:700;color:var(--navy2);text-decoration:none">etfdb.com →</a></div>
+    <div class="src-box"><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:3px">📋 SEC EDGAR</div><div style="font-size:10px;color:var(--gtxt);margin-bottom:7px;line-height:1.4">Reportes anuales 10-K y trimestrales 10-Q oficiales</div><a href="https://sec.gov" target="_blank" style="font-size:10px;font-weight:700;color:var(--navy2);text-decoration:none">sec.gov →</a></div>
+    <div class="src-box"><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:3px">🤖 Claude (este chat)</div><div style="font-size:10px;color:var(--gtxt);margin-bottom:7px;line-height:1.4">Pide datos en formato lista, explicaciones, análisis de sectores</div><a href="https://claude.ai" target="_blank" style="font-size:10px;font-weight:700;color:var(--navy2);text-decoration:none">claude.ai →</a></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  DATOS & ENGINE
+// ═══════════════════════════════════════════════════
+const SECTOR_PE={Technology:28,Healthcare:22,'Financial Services':14,'Consumer Cyclical':23,'Consumer Defensive':20,Industrials:21,Energy:13,'Real Estate':35,Utilities:18,Materials:18,'Communication Services':20};
+const SECTORS=Object.keys(SECTOR_PE);
+
+// Assets array — cada activo es un objeto con todos sus campos
+let assets=[];
+let currentMode='list';
+let currentFormAsset=0;
+let activeDashTab=0;
+let intanScores={}; // {assetId: {brand:0,...}}
+let checkScores={}; // {assetId: total}
+
+const INTANGIBLES=[{k:'brand',l:'Brand Value / Marca',peso:20},{k:'moat',l:'Competitive Advantage / Moat',peso:25},{k:'innovation',l:'Innovation / Innovación',peso:15},{k:'management',l:'Management / Dirección',peso:15},{k:'dominance',l:'Market Dominance',peso:15},{k:'culture',l:'Cultura & ESG',peso:10}];
+const CHECKLIST=[{id:'cl0',text:'CEO fundador o 10+ años en el puesto',pts:15},{id:'cl1',text:'Insiders poseen más del 5% de las acciones',pts:10},{id:'cl2',text:'Empresa recompra acciones activamente',pts:10},{id:'cl3',text:'Paga o incrementa dividendos por 5+ años',pts:8},{id:'cl4',text:'Ha reducido o mantenido estable la deuda en 3 años',pts:10},{id:'cl5',text:'Tiene ventaja competitiva clara (moat)',pts:15},{id:'cl6',text:'FCF positivo y creciente cada año',pts:12},{id:'cl7',text:'Ingresos crecientes en 3 de los últimos 5 años',pts:8},{id:'cl8',text:'Márgenes estables o mejorando',pts:7},{id:'cl9',text:'Supera sus guías de resultados consistentemente',pts:5}];
+
+// ── Score functions ─────────────────────────────────
+const SF={
+  pe:v=>v<15?10:v<20?8:v<25?6:v<35?4:2,
+  peg:v=>v<0.5?10:v<1?8:v<1.5?6:v<2?4:2,
+  pesec:v=>v<0.8?10:v<1?8:v<1.2?6:v<1.5?3:1,
+  dcf:v=>v>40?10:v>20?8:v>0?5:v>-20?3:1,
+  roe:v=>v>30?10:v>20?8:v>15?6:v>8?4:2,
+  roa:v=>v>15?10:v>10?8:v>6?6:v>3?4:2,
+  fcfy:v=>v>10?10:v>7?8:v>5?6:v>2?4:2,
+  margen:v=>v>25?10:v>15?8:v>10?6:v>5?4:2,
+  de:v=>v<0.3?10:v<0.7?8:v<1?6:v<1.5?4:2,
+  beta:v=>(v>0.8&&v<1.2)?10:(v>0.5&&v<1.5)?8:(v>0.3&&v<2)?6:4,
+  cr:v=>v>2.5?10:v>1.5?8:v>1?6:v>0.7?3:1,
+  creud:v=>v<5?10:v<10?8:v<20?5:v<35?3:1,
+  vol:v=>v<10?10:v<20?8:v<30?5:v<50?3:1,
+  icr:v=>v>10?10:v>5?8:v>3?6:v>1.5?3:1,
+  ceps:v=>v>25?10:v>15?8:v>10?6:v>5?4:2,
+  crev:v=>v>20?10:v>12?8:v>8?6:v>3?4:2,
+  cfcf:v=>v>25?10:v>15?8:v>10?6:v>5?4:2,
+  // ETF
+  expense:v=>v<0.05?10:v<0.1?9:v<0.2?8:v<0.5?6:v<1?4:2,
+  ret1y:v=>v>30?10:v>20?8:v>10?6:v>0?4:1,
+  ret3y:v=>v>20?10:v>12?8:v>8?6:v>0?4:1,
+  ret5y:v=>v>15?10:v>10?8:v>7?6:v>0?4:1,
+  sharpe:v=>v>1.5?10:v>1?8:v>0.5?6:v>0?4:1,
+  div_etf:v=>v>4?10:v>2?8:v>1?6:v>0?4:2,
+};
+function sc(v,fn){if(v==null||v==='')return null;const n=parseFloat(v);return isNaN(n)?null:fn(n);}
+function avg(...vs){const ok=vs.filter(v=>v!=null);return ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length*10)/10:null;}
+
+function calcStock(a){
+  const iw={brand:20,moat:25,innovation:15,management:15,dominance:15,culture:10};
+  const it=intanScores[a.id]||{};
+  const sI=Object.values(it).some(v=>v>0)?Math.round(Object.keys(iw).reduce((acc,k)=>acc+(it[k]||0)*iw[k]/100,0)*10)/10:null;
+  const sV=avg(sc(a.pe,SF.pe),sc(a.peg,SF.peg),sc(a.pesec,SF.pesec),sc(a.dcf,SF.dcf));
+  const sC=avg(sc(a.ceps,SF.ceps),sc(a.crev,SF.crev),sc(a.cfcf,SF.cfcf));
+  const sR=avg(sc(a.roe,SF.roe),sc(a.roa,SF.roa),sc(a.margen,SF.margen),sc(a.fcfy,SF.fcfy));
+  const sS=avg(sc(a.de,SF.de),sc(a.beta,SF.beta),sc(a.cr,SF.cr),sc(a.creud,SF.creud),sc(a.vol,SF.vol),sc(a.icr,SF.icr));
+  const sCk=checkScores[a.id]!=null?Math.round(checkScores[a.id]/10*10)/10:null;
+  const parts=[sV,sC,sR,sS,sI,sCk],wts=[0.24,0.20,0.20,0.17,0.12,0.07];
+  const final=parts.some(p=>p!=null)?Math.round(parts.reduce((acc,p,i)=>acc+(p!=null?p:5)*wts[i],0)*100)/100:null;
+  return{sV,sC,sR,sS,sI,sCk,final,pe:sc(a.pe,SF.pe),peg:sc(a.peg,SF.peg),pesec:sc(a.pesec,SF.pesec),dcf:sc(a.dcf,SF.dcf),roe:sc(a.roe,SF.roe),roa:sc(a.roa,SF.roa),fcfy:sc(a.fcfy,SF.fcfy),margen:sc(a.margen,SF.margen),de:sc(a.de,SF.de),beta:sc(a.beta,SF.beta),cr:sc(a.cr,SF.cr),creud:sc(a.creud,SF.creud),vol:sc(a.vol,SF.vol),icr:sc(a.icr,SF.icr),ceps:sc(a.ceps,SF.ceps),crev:sc(a.crev,SF.crev),cfcf:sc(a.cfcf,SF.cfcf)};
+}
+function calcETF(a){
+  const sP=avg(sc(a.ret1y,SF.ret1y),sc(a.ret3y,SF.ret3y),sc(a.ret5y,SF.ret5y),sc(a.sharpe,SF.sharpe));
+  const sR=avg(sc(a.expense_ratio,SF.expense),sc(a.beta,SF.beta));
+  const sD=sc(a.dividend_yield,SF.div_etf);
+  const parts=[sP,sR,sD],wts=[0.55,0.30,0.15];
+  const final=parts.some(p=>p!=null)?Math.round(parts.reduce((acc,p,i)=>acc+(p!=null?p:5)*wts[i],0)*100)/100:null;
+  return{sP,sR,sD,final};
+}
+
+function clr(s){
+  if(s==null)return{c:'#64748B',bg:'#F1F5F9',bd:'#E2E8F0'};
+  if(s>=8)return{c:'#16A34A',bg:'#F0FDF4',bd:'#86EFAC'};
+  if(s>=6)return{c:'#2563EB',bg:'#EFF6FF',bd:'#93C5FD'};
+  if(s>=4)return{c:'#D97706',bg:'#FFFBEB',bd:'#FCD34D'};
+  return{c:'#DC2626',bg:'#FEF2F2',bd:'#FCA5A5'};
+}
+function vrd(s){
+  if(s==null)return{text:'—',c:'#64748B',bg:'#F1F5F9'};
+  if(s>=8.5)return{text:'⭐ COMPRA FUERTE',c:'#16A34A',bg:'#F0FDF4'};
+  if(s>=7)return{text:'✅ COMPRA / MANTENER',c:'#2563EB',bg:'#EFF6FF'};
+  if(s>=5.5)return{text:'⏳ NEUTRAL / ESPERAR',c:'#D97706',bg:'#FFFBEB'};
+  if(s>=4)return{text:'🔻 ESPERAR MEJOR PRECIO',c:'#EA580C',bg:'#FFF7ED'};
+  return{text:'🚫 EVITAR',c:'#DC2626',bg:'#FEF2F2'};
+}
+function fn(v,t){
+  if(v==null||v==='')return'—';
+  const n=parseFloat(v);if(isNaN(n))return'—';
+  if(t==='%')return n.toFixed(1)+'%';
+  if(t==='$')return'$'+n.toFixed(2);
+  return n.toFixed(2);
+}
+
+// ── Cálculos automáticos del histórico ──────────────
+function hVals(a,key){return['2021','2022','2023','2024','2025'].map(y=>a.hist&&a.hist[y]&&a.hist[y][key]!=null&&a.hist[y][key]!==''?parseFloat(a.hist[y][key]):null);}
+function growths(vals){const out=[];for(let i=0;i<vals.length;i++){if(i===0||vals[i]==null||vals[i-1]==null||vals[i-1]===0){out.push(null);continue;}out.push(((vals[i]-vals[i-1])/Math.abs(vals[i-1]))*100);}return out;}
+function avgGrowth(vals){const g=growths(vals).filter(v=>v!=null);return g.length?g.reduce((a,b)=>a+b,0)/g.length:null;}
+function stdDev(vals){const v=vals.filter(x=>x!=null);if(v.length<2)return null;const m=v.reduce((a,b)=>a+b,0)/v.length;return Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)/Math.abs(m)*100;}
+
+function computeAutos(a){
+  const revV=hVals(a,'revenue'),niV=hVals(a,'net_income'),epsV=hVals(a,'eps'),fcfV=hVals(a,'fcf'),deuV=hVals(a,'deuda');
+  a.ceps=avgGrowth(epsV);
+  a.crev=avgGrowth(revV);
+  a.cfcf=avgGrowth(fcfV);
+  a.creud=avgGrowth(deuV);
+  a.vol=stdDev(niV);
+  const fcfLast=fcfV.filter(v=>v!=null).slice(-1)[0];
+  const mktcap=parseFloat(a.mktcap);
+  // mktcap is in millions, fcfLast in millions -> fcfy = fcf/mktcap*100
+  const mktcapM = mktcap > 1000 ? mktcap : mktcap * 1000; // ensure millions
+  a.fcfy = fcfLast != null && mktcapM > 0 ? (fcfLast / mktcapM) * 100 : null;
+  // P/E vs sector
+  const pe=parseFloat(a.pe),sPE=SECTOR_PE[a.sector];
+  a.pesec=sPE&&pe?pe/sPE:null;
+  // DCF simplificado
+  const precio=parseFloat(a.precio);
+  const mktcapForDCF = mktcap > 1000 ? mktcap : mktcap * 1000;
+  if(fcfLast!=null&&mktcapForDCF>0&&precio>0){
+    const g=Math.min((a.crev||10)/100,0.30),dr=0.10,tg=0.03;
+    let pv=0;for(let i=1;i<=5;i++)pv+=fcfLast*Math.pow(1+g,i)/Math.pow(1+dr,i);
+    pv+=(fcfLast*Math.pow(1+g,5)*(1+tg)/(dr-tg))/Math.pow(1+dr,5);
+    // intrinsic = total DCF value in millions. Price per share = intrinsic / (mktcapForDCF/precio)
+    const sharesImplied = mktcapForDCF / precio; // approx shares in millions * price
+    const intrinsicPerShare = pv / sharesImplied;
+    a.dcf = ((intrinsicPerShare - precio) / intrinsicPerShare) * 100;
+  } else a.dcf=null;
+  return a;
+}
+
+function calcTrend(vals){const v=vals.filter(x=>x!=null&&x!==0);if(v.length<3)return null;const mid=Math.floor(v.length/2);const f=v.slice(0,mid).reduce((a,b)=>a+b,0)/mid;const s=v.slice(mid).reduce((a,b)=>a+b,0)/(v.length-mid);const p=(s-f)/Math.abs(f||1)*100;if(p>5)return'up';if(p<-5)return'down';return'flat';}
+function tIcon(t){return t==='up'?'↑':t==='down'?'↓':'→';}
+function tColor(t){return t==='up'?'#16A34A':t==='down'?'#DC2626':'#D97706';}
+
+// ═══════════════════════════════════════════════════
+//  ASSETS MANAGEMENT
+// ═══════════════════════════════════════════════════
+let assetIdCounter=0;
+function newAsset(ticker=''){
+  const id='a'+(++assetIdCounter);
+  const a={id,ticker:ticker||'NUEVO',type:'stock',nombre:'',sector:'',precio:'',mktcap:'',div:'',pe:'',peg:'',roe:'',roa:'',margen:'',de:'',beta:'',cr:'',icr:'',ptarget:'',pentry:'',notas:'',hist:{'2021':{revenue:'',net_income:'',eps:'',fcf:'',deuda:''},'2022':{revenue:'',net_income:'',eps:'',fcf:'',deuda:''},'2023':{revenue:'',net_income:'',eps:'',fcf:'',deuda:''},'2024':{revenue:'',net_income:'',eps:'',fcf:'',deuda:''},'2025':{revenue:'',net_income:'',eps:'',fcf:'',deuda:''}},comp:{ticker:'',pe:'',roe:'',margen:'',ceps:'',de:''},// ETF fields
+expense_ratio:'',dividend_yield:'',ret1y:'',ret3y:'',ret5y:'',ret10y:'',sharpe:'',aum:'',num_holdings:'',indice:'',categoria:'',gestora:'',top_holdings:'',fortalezas:'',debilidades:''};
+  intanScores[id]={brand:0,moat:0,innovation:0,management:0,dominance:0,culture:0};
+  checkScores[id]=0;
+  return a;
+}
+
+function addAsset(){
+  const a=newAsset();
+  assets.push(a);
+  renderCapture();
+  liveUpdate();
+}
+
+function removeAsset(id){
+  assets=assets.filter(a=>a.id!==id);
+  if(assets.length===0)assets.push(newAsset());
+  if(currentFormAsset>=assets.length)currentFormAsset=assets.length-1;
+  renderCapture();
+  liveUpdate();
+}
+
+function getField(id,key){const el=document.getElementById(`${id}_${key}`);return el?el.value:'';}
+function setField(id,key,val){const el=document.getElementById(`${id}_${key}`);if(el)el.value=val!=null?val:'';}
+
+// ═══════════════════════════════════════════════════
+//  LIST MODE
+// ═══════════════════════════════════════════════════
+const LIST_FIELDS=[
+  {section:'🏢 Identificación',fields:[]},
+  {key:'ticker',label:'Ticker',src:''},
+  {key:'type',label:'Tipo (stock/etf)',src:''},
+  {key:'nombre',label:'Nombre Empresa/ETF',src:''},
+  {key:'sector',label:'Sector',src:''},
+  {section:'💵 Precio & Mercado',fields:[]},
+  {key:'precio',label:'Precio Actual ($)',src:'https://finance.yahoo.com',sshort:'YF→Summary'},
+  {key:'mktcap',label:'Cap. Mercado ($M)',src:'https://finance.yahoo.com',sshort:'YF→Statistics'},
+  {key:'div',label:'Dividendo Yield (%)',src:'https://finance.yahoo.com',sshort:'YF→Summary'},
+  {section:'📊 Valuación',fields:[]},
+  {key:'pe',label:'P/E Ratio (TTM)',src:'https://finance.yahoo.com',sshort:'YF→Summary'},
+  {key:'peg',label:'PEG Ratio (5 años)',src:'https://finance.yahoo.com',sshort:'YF→Statistics'},
+  {key:'auto_pesec',label:'P/E vs Sector',auto:true},
+  {key:'auto_dcf',label:'DCF Simplificado (%)',auto:true},
+  {key:'ptarget',label:'Precio Objetivo ($)',src:'https://finance.yahoo.com',sshort:'YF→Analysis'},
+  {section:'💰 Rentabilidad',fields:[]},
+  {key:'roe',label:'ROE (%)',src:'https://finance.yahoo.com',sshort:'YF→Statistics'},
+  {key:'roa',label:'ROA (%)',src:'https://finance.yahoo.com',sshort:'YF→Statistics'},
+  {key:'margen',label:'Margen Neto (%)',src:'https://macrotrends.net',sshort:'MT→Net Margin'},
+  {key:'auto_fcfy',label:'FCF Yield (%)',auto:true},
+  {section:'🏦 Solidez',fields:[]},
+  {key:'de',label:'Deuda/Patrimonio D/E',src:'https://finance.yahoo.com',sshort:'YF→Statistics'},
+  {key:'beta',label:'Beta (5Y)',src:'https://finance.yahoo.com',sshort:'YF→Summary'},
+  {key:'cr',label:'Current Ratio',src:'https://finance.yahoo.com',sshort:'YF→Statistics'},
+  {key:'icr',label:'Interest Coverage',src:'https://macrotrends.net',sshort:'MT→ICR'},
+  {section:'📈 Crecimiento AUTO del histórico',fields:[]},
+  {key:'auto_ceps',label:'Crec. EPS Prom. (%)',auto:true},
+  {key:'auto_crev',label:'Crec. Ingresos Prom. (%)',auto:true},
+  {key:'auto_cfcf',label:'Crec. FCF Prom. (%)',auto:true},
+  {key:'auto_creud',label:'Crec. Deuda Anual (%)',auto:true},
+  {key:'auto_vol',label:'Volatilidad Utilidades (%)',auto:true},
+  {section:'📅 Histórico 2021 (Revenue / NI / EPS / FCF / Deuda en $M)',fields:[]},
+  {key:'h2021_revenue',label:'2021 Ingresos ($M)',src:'https://macrotrends.net',sshort:'MT→Revenue'},
+  {key:'h2021_net_income',label:'2021 Net Income ($M)',src:'https://macrotrends.net',sshort:'MT→Net Income'},
+  {key:'h2021_eps',label:'2021 EPS ($)',src:'https://macrotrends.net',sshort:'MT→EPS'},
+  {key:'h2021_fcf',label:'2021 FCF ($M)',src:'https://macrotrends.net',sshort:'MT→FCF'},
+  {key:'h2021_deuda',label:'2021 Deuda ($M)',src:'https://macrotrends.net',sshort:'MT→Debt'},
+  {section:'📅 Histórico 2022',fields:[]},
+  {key:'h2022_revenue',label:'2022 Ingresos ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2022_net_income',label:'2022 Net Income ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2022_eps',label:'2022 EPS ($)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2022_fcf',label:'2022 FCF ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2022_deuda',label:'2022 Deuda ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {section:'📅 Histórico 2023',fields:[]},
+  {key:'h2023_revenue',label:'2023 Ingresos ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2023_net_income',label:'2023 Net Income ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2023_eps',label:'2023 EPS ($)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2023_fcf',label:'2023 FCF ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2023_deuda',label:'2023 Deuda ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {section:'📅 Histórico 2024',fields:[]},
+  {key:'h2024_revenue',label:'2024 Ingresos ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2024_net_income',label:'2024 Net Income ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2024_eps',label:'2024 EPS ($)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2024_fcf',label:'2024 FCF ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2024_deuda',label:'2024 Deuda ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {section:'📅 Histórico 2025',fields:[]},
+  {key:'h2025_revenue',label:'2025 Ingresos ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2025_net_income',label:'2025 Net Income ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2025_eps',label:'2025 EPS ($)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2025_fcf',label:'2025 FCF ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {key:'h2025_deuda',label:'2025 Deuda ($M)',src:'https://macrotrends.net',sshort:'MT'},
+  {section:'✨ Intangibles (puntaje 1-10)',fields:[]},
+  {key:'intan_brand',      label:'Intangible: Brand Value / Marca (1-10)',    src:''},
+  {key:'intan_moat',       label:'Intangible: Moat / Ventaja Competitiva (1-10)', src:'https://morningstar.com', sshort:'Morningstar'},
+  {key:'intan_innovation', label:'Intangible: Innovation / Innovación (1-10)', src:''},
+  {key:'intan_management', label:'Intangible: Management / Dirección (1-10)',  src:''},
+  {key:'intan_dominance',  label:'Intangible: Market Dominance (1-10)',        src:''},
+  {key:'intan_culture',    label:'Intangible: Cultura & ESG (1-10)',           src:''},
+  {section:'✅ Checklist de Calidad (1=Sí, 0=No)',fields:[]},
+  {key:'cl_cl0',label:'CL1: CEO fundador o 10+ años',src:''},
+  {key:'cl_cl1',label:'CL2: Insiders poseen >5% acciones',src:''},
+  {key:'cl_cl2',label:'CL3: Empresa recompra acciones',src:''},
+  {key:'cl_cl3',label:'CL4: Dividendos crecientes 5+ años',src:''},
+  {key:'cl_cl4',label:'CL5: Deuda reducida/estable 3 años',src:''},
+  {key:'cl_cl5',label:'CL6: Ventaja competitiva clara (moat)',src:''},
+  {key:'cl_cl6',label:'CL7: FCF positivo y creciente',src:''},
+  {key:'cl_cl7',label:'CL8: Ingresos crecientes 3/5 años',src:''},
+  {key:'cl_cl8',label:'CL9: Márgenes estables o mejorando',src:''},
+  {key:'cl_cl9',label:'CL10: Supera guías de resultados',src:''},
+  {section:'📦 ETF (solo si es ETF)',fields:[]},
+  {key:'expense_ratio',label:'Expense Ratio (%)',src:'https://etfdb.com',sshort:'ETFdb'},
+  {key:'ret1y',label:'Retorno 1 año (%)',src:'https://finance.yahoo.com',sshort:'YF→Performance'},
+  {key:'ret3y',label:'Retorno 3 años (%)',src:'https://finance.yahoo.com',sshort:'YF→Performance'},
+  {key:'ret5y',label:'Retorno 5 años (%)',src:'https://finance.yahoo.com',sshort:'YF→Performance'},
+  {key:'ret10y',label:'Retorno 10 años (%)',src:'https://finance.yahoo.com',sshort:'YF→Performance'},
+  {key:'sharpe',label:'Sharpe Ratio',src:'https://etfdb.com',sshort:'ETFdb'},
+  {key:'indice',label:'Índice que sigue',src:''},
+  {key:'categoria',label:'Categoría',src:''},
+  {key:'gestora',label:'Gestora',src:''},
+];
+
+function renderListTable(){
+  const head=document.getElementById('listHead');
+  const body=document.getElementById('listBody');
+  // Header
+  let hHtml=`<tr><th style="min-width:180px;position:sticky;left:0;z-index:2">Campo / Fuente</th>`;
+  assets.forEach(a=>{
+    hHtml+=`<th class="col-hdr"><div class="col-ticker-hdr">
+      <input value="${a.ticker}" onchange="syncTicker('${a.id}',this.value)" style="width:80px;background:transparent;border:none;color:#fff;font-weight:700;font-size:13px;text-align:center;outline:none;letter-spacing:1px;text-transform:uppercase"/>
+      ${assets.length>1?`<button class="btn-rm-col" onclick="removeAsset('${a.id}')" title="Eliminar">×</button>`:''}
+    </div></th>`;
+  });
+  hHtml+='</tr>';
+  head.innerHTML=hHtml;
+
+  // Body
+  let bHtml='';
+  LIST_FIELDS.forEach(row=>{
+    if(row.section!==undefined){
+      bHtml+=`<tr><td colspan="${assets.length+1}" class="field-label section-hdr">${row.section}</td></tr>`;
+      return;
+    }
+    const isAuto=row.auto;
+    bHtml+=`<tr><td class="field-label">${row.label}${row.src?`<a class="source-badge" href="${row.src}" target="_blank">[${row.sshort}]</a>`:''}</td>`;
+    assets.forEach(a=>{
+      if(isAuto){
+        const autoKey=row.key.replace('auto_','');
+        let val=a[autoKey];
+        let display=val!=null?parseFloat(val).toFixed(2):'—';
+        bHtml+=`<td class="auto-cell" id="ac_${a.id}_${autoKey}">${display}</td>`;
+      } else if(row.key.startsWith('intan_')){
+        // intangible field: intan_brand -> key 'brand' in intanScores
+        const intanKey = row.key.substring(6); // 'brand','moat',etc
+        const currentVal = (intanScores[a.id]||{})[intanKey]||'';
+        bHtml+=`<td><input class="list-input" id="li_${a.id}_${row.key}" type="number" min="0" max="10" step="1" value="${currentVal}" placeholder="1-10" oninput="syncIntanFromList('${a.id}','${intanKey}',this.value)"/></td>`;
+      } else if(row.key.startsWith('cl_')){
+        // checklist field: cl_cl0 -> checkbox id cl0
+        const clId=row.key.substring(3); // 'cl0','cl1',...
+        const checked=a.checks&&a.checks[clId]?1:0;
+        bHtml+=`<td><select class="list-input" id="li_${a.id}_${row.key}" onchange="syncCheckFromList('${a.id}','${clId}',this.value)" style="text-align:center">
+          <option value="0" ${!checked?'selected':''}>0 — No</option>
+          <option value="1" ${checked?'selected':''}>1 — Sí</option>
+        </select></td>`;
+      } else if(row.key.startsWith('h')){
+        // hist field: h2021_revenue → year=2021, field=revenue
+        const parts=row.key.substring(1).split('_');
+        const year=parts[0];
+        const field=parts.slice(1).join('_');
+        const val=a.hist&&a.hist[year]?a.hist[year][field]:'';
+        bHtml+=`<td><input class="list-input" id="li_${a.id}_h${year}_${field}" type="number" value="${val||''}" placeholder="0" oninput="syncHistFromList('${a.id}','${year}','${field}',this.value)"/></td>`;
+      } else if(row.key==='type'){
+        bHtml+=`<td><select class="list-input" id="li_${a.id}_type" onchange="syncFieldFromList('${a.id}','type',this.value)" style="text-align:center">
+          <option value="stock" ${a.type==='stock'?'selected':''}>Acción</option>
+          <option value="etf" ${a.type==='etf'?'selected':''}>ETF</option>
+        </select></td>`;
+      } else if(row.key==='sector'){
+        bHtml+=`<td><select class="list-input" id="li_${a.id}_sector" onchange="syncFieldFromList('${a.id}','sector',this.value)" style="text-align:center">
+          <option value="">Selecciona...</option>
+          ${SECTORS.map(s=>`<option value="${s}" ${a.sector===s?'selected':''}>${s}</option>`).join('')}
+        </select></td>`;
+      } else {
+        // Use number type for numeric fields
+        const numericFields=['precio','mktcap','div','pe','peg','pesec','dcf','ptarget','pentry','roe','roa','margen','fcfy','de','beta','cr','icr','ceps','crev','cfcf','creud','vol','expense_ratio','dividend_yield','ret1y','ret3y','ret5y','ret10y','sharpe','aum','num_holdings'];
+        const inputType=numericFields.includes(row.key)?'number':'text';
+        const inputVal=a[row.key]!=null&&a[row.key]!==''?a[row.key]:'';
+        bHtml+=`<td><input class="list-input" id="li_${a.id}_${row.key}" type="${inputType}" step="any" value="${inputVal}" placeholder="" oninput="syncFieldFromList('${a.id}','${row.key}',this.value)"/></td>`;
+      }
+    });
+    bHtml+='</tr>';
+  });
+  body.innerHTML=bHtml;
+}
+
+function syncTicker(id,val){
+  const a=assets.find(x=>x.id===id);
+  if(a){a.ticker=val.toUpperCase();liveUpdate();}
+}
+function syncFieldFromList(id,key,val){
+  const a=assets.find(x=>x.id===id);
+  if(a){
+    a[key]=val;
+    // If ETF and div changes, also set dividend_yield
+    if(key==='div'&&a.type==='etf')a.dividend_yield=val;
+    if(key==='dividend_yield')a.div=val;
+    computeAutos(a);updateAutoDisplays(a);liveUpdate();
+  }
+}
+function syncIntanFromList(id,intanKey,val){
+  const a=assets.find(x=>x.id===id);
+  if(!a)return;
+  if(!intanScores[a.id])intanScores[a.id]={brand:0,moat:0,innovation:0,management:0,dominance:0,culture:0};
+  const n=parseInt(val)||0;
+  intanScores[a.id][intanKey]=Math.min(10,Math.max(0,n));
+  // Update star display in form if visible
+  const starsEl=document.getElementById(`stars_${a.id}_${intanKey}`);
+  if(starsEl)starsEl.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<n));
+  const ivalEl=document.getElementById(`ival_${a.id}_${intanKey}`);
+  if(ivalEl)ivalEl.textContent=n||'—';
+  liveUpdate();
+}
+function syncCheckFromList(id,clId,val){
+  const a=assets.find(x=>x.id===id);
+  if(!a)return;
+  if(!a.checks)a.checks={};
+  a.checks[clId]=val==='1';
+  // Recalculate checkScore
+  let total=0;
+  CHECKLIST.forEach(cl=>{if(a.checks[cl.id])total+=cl.pts;});
+  checkScores[a.id]=total;
+  computeAutos(a);liveUpdate();
+}
+function syncHistFromList(id,year,field,val){
+  const a=assets.find(x=>x.id===id);
+  if(a){if(!a.hist)a.hist={};if(!a.hist[year])a.hist[year]={};a.hist[year][field]=val;computeAutos(a);updateAutoDisplays(a);liveUpdate();}
+}
+
+function updateAutoDisplays(a){
+  const autoFields=['pesec','dcf','fcfy','ceps','crev','cfcf','creud','vol'];
+  autoFields.forEach(k=>{
+    const el=document.getElementById(`ac_${a.id}_${k}`);
+    if(el){
+      const val=a[k];
+      el.textContent=val!=null?parseFloat(val).toFixed(2):'—';
+      if(val!=null){const s=SF[k]?SF[k](parseFloat(val)):null;if(s!=null){const {c,bg}=clr(s);el.style.color=c;el.style.background=bg;}}
+    }
+  });
+  // También las filas de crecimiento año a año en lista
+  ['2021','2022','2023','2024','2025'].forEach(y=>{
+    const epsEl=document.getElementById(`ac_${a.id}_eps_g_${y}`);
+    const revEl=document.getElementById(`ac_${a.id}_rev_g_${y}`);
+    // These show in form mode hist table
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  FORM MODE
+// ═══════════════════════════════════════════════════
+function renderFormTabs(){
+  const tabsEl=document.getElementById('assetTabs');
+  tabsEl.innerHTML=assets.map((a,i)=>{
+    const S=a.type==='etf'?calcETF(computeAutos(a)):calcStock(computeAutos(a));
+    const {c,bg}=clr(S.final);
+    return`<div class="asset-tab ${i===currentFormAsset?'active':''}" onclick="switchFormAsset(${i})">
+      ${a.ticker||'Activo '+(i+1)}
+      ${S.final!=null?`<span class="atab-score" style="color:${c};background:${bg}">${S.final.toFixed(1)}</span>`:''}
+      ${assets.length>1?`<button onclick="event.stopPropagation();removeAsset('${a.id}')" style="background:none;border:none;color:#FCA5A5;cursor:pointer;font-size:14px;margin-left:3px;padding:0">×</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function switchFormAsset(i){
+  currentFormAsset=i;
+  renderFormContent();
+  renderFormTabs();
+}
+
+function renderFormContent(){
+  const a=assets[currentFormAsset];
+  if(!a)return;
+  const fc=document.getElementById('formContainer');
+  const yrs=['2021','2022','2023','2024','2025'];
+  const ys=['21','22','23','24','25'];
+  const isETF=a.type==='etf';
+  // Compute autos
+  computeAutos(a);
+  const S=isETF?calcETF(a):calcStock(a);
+
+  let html=`
+  <!-- ID -->
+  <div class="form-section" id="fsec_id">
+    <div class="fs-hdr" onclick="toggleFSec('fsec_id')"><span class="fi">🏢</span><span class="ft">Identificación</span><span class="fsub">Empieza aquí</span><span class="farr">▼</span></div>
+    <div class="fs-body">
+      <div class="fg">
+        <div class="fld"><label>Ticker</label><input id="fi_${a.id}_ticker" value="${a.ticker}" oninput="syncForm('${a.id}','ticker',this.value)" style="text-transform:uppercase;font-size:15px;font-weight:700;letter-spacing:1px"/></div>
+        <div class="fld"><label>Tipo</label><select id="fi_${a.id}_type" onchange="syncForm('${a.id}','type',this.value)"><option value="stock" ${a.type==='stock'?'selected':''}>Acción</option><option value="etf" ${a.type==='etf'?'selected':''}>ETF</option></select></div>
+        <div class="fld"><label>Nombre</label><input id="fi_${a.id}_nombre" value="${a.nombre}" oninput="syncForm('${a.id}','nombre',this.value)" placeholder="NVIDIA Corporation"/></div>
+        <div class="fld"><label>Sector</label><select id="fi_${a.id}_sector" onchange="syncForm('${a.id}','sector',this.value)"><option value="">Selecciona...</option>${SECTORS.map(s=>`<option value="${s}" ${a.sector===s?'selected':''}>${s}</option>`).join('')}</select><div class="hint">Usado para calcular P/E vs Sector automáticamente</div></div>
+        <div class="fld"><label>Precio Actual ($)</label><input id="fi_${a.id}_precio" type="number" step="0.01" value="${a.precio}" oninput="syncForm('${a.id}','precio',this.value)" placeholder="219.44"/><div class="hint"><a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a> → precio grande arriba</div></div>
+        <div class="fld"><label>Cap. Mercado ($M)</label><input id="fi_${a.id}_mktcap" type="number" value="${a.mktcap}" oninput="syncForm('${a.id}','mktcap',this.value)" placeholder="3200000"/><div class="hint">Yahoo Finance → Statistics → Market Cap (en millones)</div></div>
+        <div class="fld"><label>Dividendo Yield (%)</label><input id="fi_${a.id}_div" type="number" step="0.01" value="${a.div}" oninput="syncForm('${a.id}','div',this.value)" placeholder="0.03"/></div>
+      </div>
+    </div>
+  </div>`;
+
+  if(!isETF){
+    html+=`
+  <!-- VALUACIÓN -->
+  <div class="form-section" id="fsec_val">
+    <div class="fs-hdr" onclick="toggleFSec('fsec_val')"><span class="fi">📊</span><span class="ft">Valuación</span><span class="fsub">Yahoo Finance → Summary / Statistics</span><span class="farr">▼</span></div>
+    <div class="fs-body">
+      <div class="fg">
+        <div class="fld"><label>P/E Ratio (TTM)</label>
+          <div class="f-ws"><input id="fi_${a.id}_pe" type="number" step="0.01" value="${a.pe}" oninput="syncForm('${a.id}','pe',this.value)" placeholder="43.92"/>
+          <div class="iscore" id="is_${a.id}_pe">${scoreDisp(S.pe)}</div></div>
+          <div class="hint"><a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a> → Summary → Trailing P/E</div></div>
+        <div class="fld"><label>PEG Ratio (5 años)</label>
+          <div class="f-ws"><input id="fi_${a.id}_peg" type="number" step="0.01" value="${a.peg}" oninput="syncForm('${a.id}','peg',this.value)" placeholder="0.68"/>
+          <div class="iscore" id="is_${a.id}_peg">${scoreDisp(S.peg)}</div></div>
+          <div class="hint"><a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a> → Statistics → PEG Ratio</div></div>
+        <div class="fld"><label class="auto-label">P/E vs Sector <span class="auto-badge">AUTO</span></label>
+          <div class="auto-display" id="ad_${a.id}_pesec">${a.pesec!=null?a.pesec.toFixed(2)+' (PE sector '+(SECTOR_PE[a.sector]||'—')+')':'— (elige sector y P/E)'}</div></div>
+        <div class="fld"><label class="auto-label">DCF Simplificado <span class="auto-badge">AUTO</span></label>
+          <div class="auto-display" id="ad_${a.id}_dcf">${a.dcf!=null?a.dcf.toFixed(1)+'% '+(a.dcf>0?'(barata)':'(cara)'):'— (necesita FCF histórico, precio y Market Cap)'}</div></div>
+        <div class="fld"><label>Precio Objetivo ($)</label><input id="fi_${a.id}_ptarget" type="number" step="0.01" value="${a.ptarget}" oninput="syncForm('${a.id}','ptarget',this.value)" placeholder="270.00"/><div class="hint">Yahoo Finance → Analysis → Target Price</div></div>
+        <div class="fld"><label>Precio de Entrada ($)</label><input id="fi_${a.id}_pentry" type="number" step="0.01" value="${a.pentry}" oninput="syncForm('${a.id}','pentry',this.value)" placeholder="190.00"/></div>
+      </div>
+    </div>
+  </div>
+  <!-- RENTABILIDAD -->
+  <div class="form-section" id="fsec_rent">
+    <div class="fs-hdr" onclick="toggleFSec('fsec_rent')"><span class="fi">💰</span><span class="ft">Rentabilidad</span><span class="fsub">Yahoo Finance → Statistics / Macrotrends</span><span class="farr">▼</span></div>
+    <div class="fs-body"><div class="fg">
+      <div class="fld"><label>ROE (%)</label>
+        <div class="f-ws"><input id="fi_${a.id}_roe" type="number" step="0.1" value="${a.roe}" oninput="syncForm('${a.id}','roe',this.value)" placeholder="120.0"/>
+        <div class="iscore" id="is_${a.id}_roe">${scoreDisp(S.roe)}</div></div>
+        <div class="hint"><a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a> → Statistics → Return on Equity</div></div>
+      <div class="fld"><label>ROA (%)</label>
+        <div class="f-ws"><input id="fi_${a.id}_roa" type="number" step="0.1" value="${a.roa}" oninput="syncForm('${a.id}','roa',this.value)" placeholder="55.0"/>
+        <div class="iscore" id="is_${a.id}_roa">${scoreDisp(S.roa)}</div></div>
+        <div class="hint"><a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a> → Statistics → Return on Assets</div></div>
+      <div class="fld"><label>Margen Neto (%)</label>
+        <div class="f-ws"><input id="fi_${a.id}_margen" type="number" step="0.1" value="${a.margen}" oninput="syncForm('${a.id}','margen',this.value)" placeholder="55.0"/>
+        <div class="iscore" id="is_${a.id}_margen">${scoreDisp(S.margen)}</div></div>
+        <div class="hint"><a href="https://macrotrends.net" target="_blank">Macrotrends</a> → "[Ticker] net profit margin"</div></div>
+      <div class="fld"><label class="auto-label">FCF Yield (%) <span class="auto-badge">AUTO</span></label>
+        <div class="auto-display" id="ad_${a.id}_fcfy">${a.fcfy!=null?a.fcfy.toFixed(1)+'%':'— (del histórico FCF y Market Cap)'}</div></div>
+    </div></div>
+  </div>
+  <!-- SOLIDEZ -->
+  <div class="form-section" id="fsec_sol">
+    <div class="fs-hdr" onclick="toggleFSec('fsec_sol')"><span class="fi">🏦</span><span class="ft">Solidez Financiera</span><span class="fsub">Yahoo Finance → Statistics</span><span class="farr">▼</span></div>
+    <div class="fs-body"><div class="fg">
+      <div class="fld"><label>D/E Ratio</label>
+        <div class="f-ws"><input id="fi_${a.id}_de" type="number" step="0.01" value="${a.de}" oninput="syncForm('${a.id}','de',this.value)" placeholder="0.42"/>
+        <div class="iscore" id="is_${a.id}_de">${scoreDisp(S.de)}</div></div>
+        <div class="hint"><a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a> → Statistics → Total Debt/Equity</div></div>
+      <div class="fld"><label>Beta (5Y)</label>
+        <div class="f-ws"><input id="fi_${a.id}_beta" type="number" step="0.01" value="${a.beta}" oninput="syncForm('${a.id}','beta',this.value)" placeholder="1.65"/>
+        <div class="iscore" id="is_${a.id}_beta">${scoreDisp(S.beta)}</div></div>
+        <div class="hint"><a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a> → Summary → Beta (5Y Monthly)</div></div>
+      <div class="fld"><label>Current Ratio</label>
+        <div class="f-ws"><input id="fi_${a.id}_cr" type="number" step="0.01" value="${a.cr}" oninput="syncForm('${a.id}','cr',this.value)" placeholder="4.2"/>
+        <div class="iscore" id="is_${a.id}_cr">${scoreDisp(S.cr)}</div></div>
+        <div class="hint"><a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a> → Statistics → Current Ratio</div></div>
+      <div class="fld"><label>Interest Coverage</label>
+        <div class="f-ws"><input id="fi_${a.id}_icr" type="number" step="0.1" value="${a.icr}" oninput="syncForm('${a.id}','icr',this.value)" placeholder="100.0"/>
+        <div class="iscore" id="is_${a.id}_icr">${scoreDisp(S.icr)}</div></div>
+        <div class="hint"><a href="https://macrotrends.net" target="_blank">Macrotrends</a> → EBIT ÷ Interest Expense</div></div>
+      <div class="fld"><label class="auto-label">Crec. Deuda Anual <span class="auto-badge">AUTO</span></label>
+        <div class="auto-display" id="ad_${a.id}_creud">${a.creud!=null?a.creud.toFixed(1)+'%':'— (del histórico de Deuda)'}</div></div>
+      <div class="fld"><label class="auto-label">Volatilidad Utilidades <span class="auto-badge">AUTO</span></label>
+        <div class="auto-display" id="ad_${a.id}_vol">${a.vol!=null?a.vol.toFixed(1)+'%':'— (del histórico Net Income)'}</div></div>
+    </div></div>
+  </div>`;
+
+    // HISTÓRICO
+    html+=`<div class="form-section" id="fsec_hist">
+    <div class="fs-hdr" onclick="toggleFSec('fsec_hist')"><span class="fi">📅</span><span class="ft">Histórico Financiero (2021–2025)</span><span class="fsub">macrotrends.net — al llenar esto se calculan los crecimientos AUTO</span><span class="farr">▼</span></div>
+    <div class="fs-body" style="overflow-x:auto">
+      <p style="font-size:11px;color:#16A34A;font-weight:600;margin-bottom:10px">✅ Al llenar este histórico, los campos AUTO (Crecimiento EPS, Ingresos, FCF, Deuda, Volatilidad, FCF Yield, DCF) se calculan automáticamente.</p>
+      <table class="ht">
+        <thead><tr><th style="text-align:left">Métrica / Fuente</th>${yrs.map(y=>`<th>${y}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${[['revenue','Ingresos ($M)','MT→Revenue'],['net_income','Net Income ($M)','MT→NI'],['eps','EPS ($)','MT→EPS'],['fcf','FCF ($M)','MT→FCF'],['deuda','Deuda ($M)','MT→Debt']].map(([field,label,src])=>`
+          <tr><td>${label} <a class="source-badge" href="https://macrotrends.net" target="_blank">[${src}]</a></td>
+          ${yrs.map(y=>`<td><input id="fi_${a.id}_h${y}_${field}" type="number" step="0.01" value="${a.hist&&a.hist[y]?a.hist[y][field]||'':''}" placeholder="0" oninput="syncFormHist('${a.id}','${y}','${field}',this.value)"/></td>`).join('')}
+          </tr>`).join('')}
+          <tr style="background:#F0FDF4"><td style="color:#16A34A;font-weight:700">Crec. EPS (%) <span style="font-size:9px;background:#16A34A;color:#fff;border-radius:10px;padding:1px 5px">AUTO</span></td>${yrs.map(y=>`<td class="auto-td" id="ah_${a.id}_${y}_eps_g">—</td>`).join('')}</tr>
+          <tr style="background:#F0FDF4"><td style="color:#16A34A;font-weight:700">Crec. Ingresos (%) <span style="font-size:9px;background:#16A34A;color:#fff;border-radius:10px;padding:1px 5px">AUTO</span></td>${yrs.map(y=>`<td class="auto-td" id="ah_${a.id}_${y}_rev_g">—</td>`).join('')}</tr>
+        </tbody>
+      </table>
+    </div></div>`;
+
+    // COMPETIDOR
+    html+=`<div class="form-section" id="fsec_comp">
+    <div class="fs-hdr" onclick="toggleFSec('fsec_comp')"><span class="fi">⚔️</span><span class="ft">Comparación vs Competidor</span><span class="fsub">Opcional</span><span class="farr">▼</span></div>
+    <div class="fs-body"><div class="fg">
+      <div class="fld"><label>Ticker Competidor</label><input id="fi_${a.id}_comp_ticker" value="${a.comp?.ticker||''}" oninput="syncFormComp('${a.id}','ticker',this.value)" style="text-transform:uppercase"/></div>
+      <div class="fld"><label>P/E Competidor</label><input id="fi_${a.id}_comp_pe" type="number" step="0.01" value="${a.comp?.pe||''}" oninput="syncFormComp('${a.id}','pe',this.value)"/></div>
+      <div class="fld"><label>ROE Competidor (%)</label><input id="fi_${a.id}_comp_roe" type="number" step="0.1" value="${a.comp?.roe||''}" oninput="syncFormComp('${a.id}','roe',this.value)"/></div>
+      <div class="fld"><label>Margen Competidor (%)</label><input id="fi_${a.id}_comp_margen" type="number" step="0.1" value="${a.comp?.margen||''}" oninput="syncFormComp('${a.id}','margen',this.value)"/></div>
+      <div class="fld"><label>Crec. EPS Competidor (%)</label><input id="fi_${a.id}_comp_ceps" type="number" step="0.1" value="${a.comp?.ceps||''}" oninput="syncFormComp('${a.id}','ceps',this.value)"/></div>
+      <div class="fld"><label>D/E Competidor</label><input id="fi_${a.id}_comp_de" type="number" step="0.01" value="${a.comp?.de||''}" oninput="syncFormComp('${a.id}','de',this.value)"/></div>
+    </div></div></div>`;
+
+    // INTANGIBLES
+    const it=intanScores[a.id]||{};
+    const iw={brand:20,moat:25,innovation:15,management:15,dominance:15,culture:10};
+    const iTotal=Math.round(Object.keys(iw).reduce((acc,k)=>acc+(it[k]||0)*iw[k]/100,0)*100)/100;
+    html+=`<div class="form-section" id="fsec_intan">
+    <div class="fs-hdr" onclick="toggleFSec('fsec_intan')"><span class="fi">✨</span><span class="ft">Aspectos Intangibles</span><span class="fsub">Tu análisis cualitativo — 1 a 10 estrellas</span><span class="farr">▼</span></div>
+    <div class="fs-body">
+      <div style="display:grid;grid-template-columns:2fr 180px 45px;gap:7px;padding-bottom:7px;border-bottom:1px solid #E2E8F0;margin-bottom:4px;font-size:10px;font-weight:700;color:#475569;text-transform:uppercase">
+        <span>Aspecto</span><span>Puntaje (1-10)</span><span style="text-align:center">Peso</span>
+      </div>
+      ${INTANGIBLES.map(intan=>`
+      <div class="ir">
+        <div><div style="font-size:11px;font-weight:600;color:#1E293B">${intan.l}</div><div style="font-size:9px;color:#94A3B8;margin-top:1px">Peso: ${intan.peso}%</div></div>
+        <div><div class="stars" id="stars_${a.id}_${intan.k}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<span class="star ${(it[intan.k]||0)>=n?'on':''}" onclick="setStar('${a.id}','${intan.k}',${n})">★</span>`).join('')}</div></div>
+        <div style="font-size:17px;font-weight:700;color:#1E3A5F;text-align:center" id="ival_${a.id}_${intan.k}">${it[intan.k]||'—'}</div>
+      </div>`).join('')}
+      <div style="margin-top:10px;padding:8px 12px;background:#1E3A5F;border-radius:8px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;font-weight:700;color:#fff">Total Intangibles</span>
+        <span style="font-size:16px;font-weight:700;color:#F59E0B">${iTotal.toFixed(2)} / 10</span>
+      </div>
+    </div></div>`;
+
+    // CHECKLIST
+    const ck=checkScores[a.id]||0;
+    html+=`<div class="form-section" id="fsec_check">
+    <div class="fs-hdr" onclick="toggleFSec('fsec_check')"><span class="fi">✅</span><span class="ft">Checklist de Calidad</span><span class="fsub">Suma al score final — Puntaje: ${ck}/100</span><span class="farr">▼</span></div>
+    <div class="fs-body">
+      ${CHECKLIST.map(cl=>`<div class="cl-item">
+        <input type="checkbox" id="ck_${a.id}_${cl.id}" ${(a.checks||{})[cl.id]?'checked':''} onchange="syncCheck('${a.id}','${cl.id}',${cl.pts},this.checked)"/>
+        <label for="ck_${a.id}_${cl.id}" style="cursor:pointer;flex:1">${cl.text}</label>
+        <span class="cl-pts">+${cl.pts}pts</span>
+      </div>`).join('')}
+      <div style="margin-top:9px;padding:7px 10px;background:#F8FAFC;border-radius:7px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;font-weight:600;color:#1E3A5F">Puntaje Checklist</span>
+        <span id="ck_total_${a.id}" style="font-size:15px;font-weight:700;color:#2563EB">${ck} / 100</span>
+      </div>
+      <div style="margin-top:6px;height:7px;background:#F1F5F9;border-radius:20px;overflow:hidden">
+        <div style="height:100%;width:${ck}%;background:${ck>=70?'#16A34A':ck>=50?'#D97706':'#DC2626'};border-radius:20px;transition:width .4s"></div>
+      </div>
+    </div></div>`;
+  } else {
+    // ETF FORM
+    html+=`<div class="form-section" id="fsec_etf">
+    <div class="fs-hdr" onclick="toggleFSec('fsec_etf')"><span class="fi">📦</span><span class="ft">Métricas del ETF</span><span class="fsub">Yahoo Finance / ETFdb.com</span><span class="farr">▼</span></div>
+    <div class="fs-body"><div class="fg">
+      <div class="fld"><label>Expense Ratio (%)</label><div class="f-ws"><input id="fi_${a.id}_expense_ratio" type="number" step="0.01" value="${a.expense_ratio}" oninput="syncForm('${a.id}','expense_ratio',this.value)" placeholder="0.15"/><div class="iscore" id="is_${a.id}_expense">${scoreDisp(sc(a.expense_ratio,SF.expense))}</div></div><div class="hint"><a href="https://etfdb.com" target="_blank">etfdb.com</a> → ficha del ETF</div></div>
+      <div class="fld"><label>Dividend Yield (%)</label><input id="fi_${a.id}_dividend_yield" type="number" step="0.01" value="${a.dividend_yield}" oninput="syncForm('${a.id}','dividend_yield',this.value)" placeholder="1.5"/></div>
+      <div class="fld"><label>Beta (5Y)</label><div class="f-ws"><input id="fi_${a.id}_beta" type="number" step="0.01" value="${a.beta}" oninput="syncForm('${a.id}','beta',this.value)" placeholder="1.0"/><div class="iscore" id="is_${a.id}_beta_etf">${scoreDisp(sc(a.beta,SF.beta))}</div></div></div>
+      <div class="fld"><label>Sharpe Ratio</label><div class="f-ws"><input id="fi_${a.id}_sharpe" type="number" step="0.01" value="${a.sharpe}" oninput="syncForm('${a.id}','sharpe',this.value)" placeholder="1.2"/><div class="iscore" id="is_${a.id}_sharpe">${scoreDisp(sc(a.sharpe,SF.sharpe))}</div></div></div>
+      <div class="fld"><label>Retorno 1 año (%)</label><div class="f-ws"><input id="fi_${a.id}_ret1y" type="number" step="0.1" value="${a.ret1y}" oninput="syncForm('${a.id}','ret1y',this.value)" placeholder="25.0"/><div class="iscore" id="is_${a.id}_ret1y">${scoreDisp(sc(a.ret1y,SF.ret1y))}</div></div><div class="hint"><a href="https://finance.yahoo.com" target="_blank">YF</a> → Performance</div></div>
+      <div class="fld"><label>Retorno 3 años (%)</label><div class="f-ws"><input id="fi_${a.id}_ret3y" type="number" step="0.1" value="${a.ret3y}" oninput="syncForm('${a.id}','ret3y',this.value)" placeholder="15.0"/><div class="iscore" id="is_${a.id}_ret3y">${scoreDisp(sc(a.ret3y,SF.ret3y))}</div></div></div>
+      <div class="fld"><label>Retorno 5 años (%)</label><div class="f-ws"><input id="fi_${a.id}_ret5y" type="number" step="0.1" value="${a.ret5y}" oninput="syncForm('${a.id}','ret5y',this.value)" placeholder="12.0"/><div class="iscore" id="is_${a.id}_ret5y">${scoreDisp(sc(a.ret5y,SF.ret5y))}</div></div></div>
+      <div class="fld"><label>Retorno 10 años (%)</label><input id="fi_${a.id}_ret10y" type="number" step="0.1" value="${a.ret10y}" oninput="syncForm('${a.id}','ret10y',this.value)" placeholder="10.0"/></div>
+      <div class="fld"><label>AUM ($M)</label><input id="fi_${a.id}_aum" type="number" value="${a.aum}" oninput="syncForm('${a.id}','aum',this.value)"/></div>
+      <div class="fld"><label>Núm. Holdings</label><input id="fi_${a.id}_num_holdings" type="number" value="${a.num_holdings}" oninput="syncForm('${a.id}','num_holdings',this.value)"/></div>
+      <div class="fld"><label>Índice que sigue</label><input id="fi_${a.id}_indice" value="${a.indice||''}" oninput="syncForm('${a.id}','indice',this.value)" placeholder="NASDAQ-100"/></div>
+      <div class="fld"><label>Categoría</label><input id="fi_${a.id}_categoria" value="${a.categoria||''}" oninput="syncForm('${a.id}','categoria',this.value)" placeholder="Large Cap Growth"/></div>
+      <div class="fld"><label>Gestora</label><input id="fi_${a.id}_gestora" value="${a.gestora||''}" oninput="syncForm('${a.id}','gestora',this.value)" placeholder="BlackRock"/></div>
+    </div>
+    <div style="margin-top:12px" class="fg2">
+      <div class="fld"><label>Fortalezas / Ventajas</label><textarea id="fi_${a.id}_fortalezas" rows="2" style="resize:vertical" oninput="syncForm('${a.id}','fortalezas',this.value)">${a.fortalezas||''}</textarea></div>
+      <div class="fld"><label>Debilidades / Riesgos</label><textarea id="fi_${a.id}_debilidades" rows="2" style="resize:vertical" oninput="syncForm('${a.id}','debilidades',this.value)">${a.debilidades||''}</textarea></div>
+    </div>
+    <div style="margin-top:10px" class="fld"><label>Top Holdings (ej: AAPL 9%, MSFT 8%,...)</label><textarea id="fi_${a.id}_top_holdings" rows="2" style="resize:vertical" oninput="syncForm('${a.id}','top_holdings',this.value)">${a.top_holdings||''}</textarea></div>
+    </div></div>`;
+  }
+
+  // NOTAS
+  html+=`<div class="form-section" id="fsec_notas">
+    <div class="fs-hdr" onclick="toggleFSec('fsec_notas')"><span class="fi">📝</span><span class="ft">Notas & Tesis de Inversión</span><span class="farr">▼</span></div>
+    <div class="fs-body"><div class="fld"><textarea id="fi_${a.id}_notas" rows="3" style="resize:vertical" oninput="syncForm('${a.id}','notas',this.value)" placeholder="¿Por qué te interesa? ¿Cuál es tu tesis? ¿Qué riesgos ves? ¿Cuándo revisarías tu posición?">${a.notas||''}</textarea></div></div>
+  </div>`;
+
+  fc.innerHTML=html;
+  // Update auto hist growth rows
+  updateHistAutoRows(a);
+}
+
+function scoreDisp(s){
+  if(s==null)return'—';
+  const {c,bg}=clr(s);
+  return`<span style="color:${c}">${Math.round(s)}</span>`;
+}
+
+function updateFormAutoDisplays(a){
+  computeAutos(a);
+  // Update auto-display fields
+  const autoMap={
+    pesec:a.pesec!=null?a.pesec.toFixed(2)+' (PE sector '+(SECTOR_PE[a.sector]||'—')+')':'— (elige sector y P/E)',
+    dcf:a.dcf!=null?a.dcf.toFixed(1)+'% '+(a.dcf>0?'(barata)':'(cara)'):'— (necesita FCF, precio y Market Cap)',
+    fcfy:a.fcfy!=null?a.fcfy.toFixed(1)+'%':'— (del histórico FCF y Market Cap)',
+    creud:a.creud!=null?a.creud.toFixed(1)+'%':'— (del histórico de Deuda)',
+    vol:a.vol!=null?a.vol.toFixed(1)+'%':'— (del histórico Net Income)',
+  };
+  Object.keys(autoMap).forEach(k=>{const el=document.getElementById(`ad_${a.id}_${k}`);if(el)el.textContent=autoMap[k];});
+  // Update inline scores
+  const scoreMap={pe:a.pe,peg:a.peg,roe:a.roe,roa:a.roa,margen:a.margen,de:a.de,beta:a.beta,cr:a.cr,icr:a.icr};
+  Object.keys(scoreMap).forEach(k=>{
+    const el=document.getElementById(`is_${a.id}_${k}`);
+    if(!el)return;
+    const s=SF[k]?sc(scoreMap[k],SF[k]):null;
+    if(s!=null){const{c,bg}=clr(s);el.style.color=c;el.style.background=bg;el.style.borderColor=clr(s).bd;}
+    el.innerHTML=scoreDisp(s);
+  });
+  updateHistAutoRows(a);
+}
+
+function updateHistAutoRows(a){
+  const yrs=['2021','2022','2023','2024','2025'];
+  const epsV=hVals(a,'eps'),revV=hVals(a,'revenue');
+  const epsG=growthsArr(epsV),revG=growthsArr(revV);
+  yrs.forEach((y,i)=>{
+    const eEl=document.getElementById(`ah_${a.id}_${y}_eps_g`);
+    const rEl=document.getElementById(`ah_${a.id}_${y}_rev_g`);
+    if(eEl)eEl.textContent=epsG[i]!=null?epsG[i].toFixed(1)+'%':'—';
+    if(rEl)rEl.textContent=revG[i]!=null?revG[i].toFixed(1)+'%':'—';
+  });
+}
+function growthsArr(vals){const out=[];for(let i=0;i<vals.length;i++){if(i===0||vals[i]==null||vals[i-1]==null||vals[i-1]===0){out.push(null);continue;}out.push(((vals[i]-vals[i-1])/Math.abs(vals[i-1]))*100);}return out;}
+
+function syncForm(id,key,val){const a=assets.find(x=>x.id===id);if(a){a[key]=val;updateFormAutoDisplays(a);liveUpdate();}}
+function syncFormHist(id,year,field,val){const a=assets.find(x=>x.id===id);if(a){if(!a.hist)a.hist={};if(!a.hist[year])a.hist[year]={};a.hist[year][field]=val;updateFormAutoDisplays(a);liveUpdate();}}
+function syncFormComp(id,key,val){const a=assets.find(x=>x.id===id);if(a){if(!a.comp)a.comp={};a.comp[key]=val;liveUpdate();}}
+function syncCheck(id,clId,pts,checked){
+  const a=assets.find(x=>x.id===id);
+  if(!a)return;
+  if(!a.checks)a.checks={};
+  a.checks[clId]=checked;
+  let total=0;
+  CHECKLIST.forEach(cl=>{if(a.checks[cl.id])total+=cl.pts;});
+  checkScores[id]=total;
+  const el=document.getElementById(`ck_total_${id}`);
+  if(el)el.textContent=total+' / 100';
+  liveUpdate();
+}
+function setStar(id,key,val){
+  if(!intanScores[id])intanScores[id]={};
+  intanScores[id][key]=val;
+  const starsEl=document.getElementById(`stars_${id}_${key}`);
+  if(starsEl)starsEl.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<val));
+  const valEl=document.getElementById(`ival_${id}_${key}`);
+  if(valEl)valEl.textContent=val;
+  liveUpdate();
+}
+function toggleFSec(id){const el=document.getElementById(id);if(el)el.classList.toggle('collapsed');}
+
+// ═══════════════════════════════════════════════════
+//  LIVE UPDATE & RENDER
+// ═══════════════════════════════════════════════════
+let luTimer=null;
+function liveUpdate(){
+  clearTimeout(luTimer);
+  luTimer=setTimeout(()=>{
+    assets.forEach(a=>computeAutos(a));
+    if(currentMode==='list')renderListAutoUpdates();
+    else renderFormTabs();
+    updateNavScore();
+  },200);
+}
+
+function renderListAutoUpdates(){
+  assets.forEach(a=>{
+    updateAutoDisplays(a);
+  });
+}
+
+function updateNavScore(){
+  if(!assets.length)return;
+  const scores=assets.map(a=>a.type==='etf'?calcETF(a).final:calcStock(a).final).filter(s=>s!=null);
+  if(!scores.length)return;
+  const avg_=scores.reduce((a,b)=>a+b,0)/scores.length;
+  const {c,bg}=clr(avg_);
+  const el=document.getElementById('navScore');
+  if(el){el.textContent=avg_.toFixed(1);el.style.color=c;el.style.background=bg;el.style.display='inline-block';}
+  document.getElementById('navScoreWrap').style.display='flex';
+}
+
+// ═══════════════════════════════════════════════════
+//  DASHBOARD GENERATION
+// ═══════════════════════════════════════════════════
+function generateDash(){
+  assets.forEach(a=>computeAutos(a));
+  renderDashboard();
+  goPage('dashboard');
+  // Save to history
+  saveToHistory();
+}
+
+function renderDashboard(){
+  const tabsEl=document.getElementById('dashTabs');
+  const panelsEl=document.getElementById('dashPanels');
+  const emptyEl=document.getElementById('dashEmpty');
+  if(!assets.length){emptyEl.style.display='block';tabsEl.style.display='none';panelsEl.innerHTML='';return;}
+  emptyEl.style.display='none';
+  tabsEl.style.display='flex';
+
+  // Build tabs
+  let tabsHtml='';
+  assets.forEach((a,i)=>{
+    const S=a.type==='etf'?calcETF(a):calcStock(a);
+    const {c,bg}=clr(S.final);
+    tabsHtml+=`<div class="dtab ${activeDashTab===i?'active':''}" onclick="switchDashTab(${i})">
+      ${a.ticker} <span class="dscore" style="color:${c};background:${bg}">${S.final!=null?S.final.toFixed(1):'—'}</span>
+    </div>`;
+  });
+  if(assets.length>1)tabsHtml+=`<div class="dtab ${activeDashTab===assets.length?'active':''}" onclick="switchDashTab(${assets.length})" style="color:#7C3AED;${activeDashTab===assets.length?'border-bottom-color:#7C3AED':''}">📊 Comparativa & Diversificación</div>`;
+  tabsEl.innerHTML=tabsHtml;
+
+  // Build panels
+  let panelsHtml='';
+  assets.forEach((a,i)=>{
+    panelsHtml+=`<div id="dpanel_${i}" style="display:${activeDashTab===i?'block':'none'}">${a.type==='etf'?renderETFDash(a):renderStockDash(a)}</div>`;
+  });
+  if(assets.length>1){
+    panelsHtml+=`<div id="dpanel_${assets.length}" style="display:${activeDashTab===assets.length?'block':'none'}">${renderComparativa()}</div>`;
+  }
+  panelsEl.innerHTML=panelsHtml;
+}
+
+function switchDashTab(i){
+  activeDashTab=i;
+  renderDashboard();
+}
+
+// ── SVG Bar ─────────────────────────────────────────
+function svgBar(data,color){
+  const W=200,H=68,P=3,LH=12;
+  const vals=data.map(d=>d.v);
+  const maxV=Math.max(...vals.filter(v=>v>0),1),minV=Math.min(0,...vals),rng=maxV-minV||1;
+  const n=data.length,bw=Math.floor((W-P*(n+1))/n);
+  let bars='',by=H-7-Math.max(0,Math.round((0-minV)/rng*(H-7)));
+  data.forEach((d,i)=>{
+    const x=P+i*(bw+P),bh=Math.max(2,Math.round(((d.v-minV)/rng)*(H-7))),y=(H-7)-bh;
+    const av=Math.abs(d.v),vd=av>=1000?(d.v/1000).toFixed(1)+'B':av>=1?d.v.toFixed(0):av>0?d.v.toFixed(2):'0';
+    bars+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="${d.v>=0?color:'#DC2626'}" rx="2" opacity=".85"/>
+    <text x="${x+bw/2}" y="${y-2}" text-anchor="middle" font-size="7" fill="#64748B">${vd}</text>
+    <text x="${x+bw/2}" y="${H+LH-1}" text-anchor="middle" font-size="7" fill="#94A3B8">${d.l}</text>`;
+  });
+  return`<svg width="100%" viewBox="0 0 ${W} ${H+LH}"><line x1="0" y1="${by}" x2="${W}" y2="${by}" stroke="#E2E8F0" stroke-width=".5"/>${bars}</svg>`;
+}
+
+// ── Ring SVG ─────────────────────────────────────────
+function svgRing(score,sz=115){
+  const r=sz/2-9,circ=2*Math.PI*r,pct=score?Math.min(score/10,1):0,dash=pct*circ;
+  const {c}=clr(score),d=score!=null?score.toFixed(2):'—';
+  return`<svg width="${sz}" height="${sz}" style="display:block;margin:0 auto">
+    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="9"/>
+    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-dasharray="${dash} ${circ}" stroke-linecap="round" transform="rotate(-90 ${sz/2} ${sz/2})"/>
+    <text x="${sz/2}" y="${sz/2-4}" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="700" fill="${c}" font-family="Segoe UI,sans-serif">${d}</text>
+    <text x="${sz/2}" y="${sz/2+17}" text-anchor="middle" font-size="9" fill="#94A3B8" font-family="Segoe UI,sans-serif">de 10.00</text>
+  </svg>`;
+}
+
+function kbox(em,title,score,sub,peso){
+  const {c,bg}=clr(score),d=score!=null?score.toFixed(1):'—';
+  return`<div class="kbox" style="background:${bg};border:1px solid ${c}22;border-top:3px solid ${c}">
+    <div style="font-size:14px;margin-bottom:2px">${em}</div>
+    <div style="font-size:9px;font-weight:700;color:#1E293B;margin-bottom:3px">${title}</div>
+    <div style="font-size:20px;font-weight:700;color:${c};line-height:1">${d}</div>
+    <div style="font-size:9px;color:#64748B;margin-top:2px">${sub}</div>
+    ${peso?`<div style="margin-top:4px;font-size:9px;font-weight:700;color:#2563EB;background:#EFF6FF;border-radius:20px;padding:1px 7px;display:inline-block">${peso}</div>`:''}
+  </div>`;
+}
+
+function mrowH(label,value,score,bench,fT,i,src){
+  const bg=i%2===0?'#fff':'#F8FAFC';
+  const {c,bg:sb}=clr(score),d=score!=null?Math.round(score):'—';
+  const srcHtml=src?`<a href="${src}" target="_blank" style="font-size:9px;color:#2563EB;font-weight:700;text-decoration:none">[↗]</a>`:'';
+  return`<div class="mrow" style="grid-template-columns:1fr 72px 38px 58px;background:${bg}">
+    <span style="color:#1E293B">${label} ${srcHtml}</span>
+    <span style="text-align:center;background:#EFF6FF;color:#2563EB;border-radius:5px;padding:2px 6px;font-weight:700">${fn(value,fT)}</span>
+    <span style="text-align:center;background:${sb};color:${c};border-radius:5px;padding:2px 4px;font-weight:700">${d}</span>
+    <span style="font-size:9px;color:#94A3B8;text-align:center">${bench}</span>
+  </div>`;
+}
+
+function renderStockDash(a){
+  const S=calcStock(a),V=vrd(S.final);
+  const yrs=['2021','2022','2023','2024','2025'],ys=['21','22','23','24','25'];
+  const h=a.hist||{};
+  const rv=yrs.map((y,i)=>({l:ys[i],v:parseFloat(h[y]?.revenue)||0}));
+  const ni=yrs.map((y,i)=>({l:ys[i],v:parseFloat(h[y]?.net_income)||0}));
+  const ep=yrs.map((y,i)=>({l:ys[i],v:parseFloat(h[y]?.eps)||0}));
+  const fcf=yrs.map((y,i)=>({l:ys[i],v:parseFloat(h[y]?.fcf)||0}));
+  const deu=yrs.map((y,i)=>({l:ys[i],v:parseFloat(h[y]?.deuda)||0}));
+  const tRev=calcTrend(rv.map(x=>x.v)),tNI=calcTrend(ni.map(x=>x.v));
+  const it=intanScores[a.id]||{},iw={brand:20,moat:25,innovation:15,management:15,dominance:15,culture:10};
+  const iTotal=Math.round(Object.keys(iw).reduce((acc,k)=>acc+(it[k]||0)*iw[k]/100,0)*100)/100;
+  const precio=parseFloat(a.precio)||0,pt=parseFloat(a.ptarget)||0;
+  const upside=pt&&precio?((pt-precio)/precio*100).toFixed(1):null;
+  const mSeg=pt&&precio?((pt-precio)/pt*100).toFixed(1):null;
+  const hasComp=a.comp?.ticker&&a.comp.ticker!=='';
+  const risks=[];
+  if(S.de!=null&&S.de<5)risks.push({icon:'🔴',l:'Deuda elevada',v:fn(a.de,''),d:'D/E > 1.5'});
+  if(S.icr!=null&&S.icr<5)risks.push({icon:'🔴',l:'Cobertura intereses baja',v:fn(a.icr,''),d:'ICR < 3'});
+  if(S.cr!=null&&S.cr<5)risks.push({icon:'🟠',l:'Liquidez limitada',v:fn(a.cr,''),d:'Current Ratio < 1.5'});
+  if(S.pe!=null&&S.pe<=3)risks.push({icon:'🟡',l:'Valuación elevada',v:'P/E '+fn(a.pe,''),d:'Prima significativa'});
+  if(!risks.length)risks.push({icon:'🟢',l:'Sin riesgos críticos',v:'OK',d:'Métricas en rangos aceptables'});
+
+  return`<div class="dash-wrap">
+  <!-- Empresa + Score -->
+  <div class="r2">
+    <div class="card" style="padding:16px 20px">
+      <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:10px">
+        <div style="width:44px;height:44px;border-radius:10px;background:#EFF6FF;color:#2563EB;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0">${a.ticker.slice(0,2)}</div>
+        <div style="flex:1">
+          <div style="font-size:19px;font-weight:700;color:#1E3A5F">${a.ticker}</div>
+          <div style="font-size:12px;color:#1E293B;margin-top:1px">${a.nombre||'—'}</div>
+          <span style="display:inline-block;margin-top:4px;font-size:10px;font-weight:700;background:#EFF6FF;color:#2563EB;border-radius:20px;padding:2px 10px">${a.sector||'Sin sector'}</span>
+          ${tRev?`<span style="margin-left:7px;font-size:10px;font-weight:700;color:${tColor(tRev)}">${tIcon(tRev)} Ingresos ${tRev==='up'?'acelerando':tRev==='down'?'desacelerando':'estables'}</span>`:''}
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:22px;font-weight:700;color:#1E3A5F">${precio?'$'+precio.toFixed(2):'—'}</div>
+          <div style="font-size:10px;color:#94A3B8">Cap: ${a.mktcap?'$'+Math.round(parseFloat(a.mktcap)/1000)+'B':'—'}</div>
+          <div style="font-size:10px;color:#94A3B8">Div: ${a.div?a.div+'%':'—'}</div>
+        </div>
+      </div>
+      ${a.notas?`<div style="padding:8px 12px;background:#F8FAFC;border-radius:8px;font-size:11px;color:#64748B;border-left:3px solid #2563EB;line-height:1.7;margin-bottom:8px">${a.notas}</div>`:''}
+      <div style="padding:7px 10px;background:#F0FDF4;border-radius:8px;font-size:10px;color:#16A34A;line-height:1.6">
+        ✅ <strong>Calculado automáticamente:</strong> P/E vs Sector (÷ promedio ${a.sector||'sector'}=${SECTOR_PE[a.sector]||'—'}) · DCF (FCF proyectado 5 años, descuento 10%) · FCF Yield · Crec. EPS/Rev/FCF/Deuda · Volatilidad
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:18px;text-align:center;border-top:4px solid ${V.c};border:1.5px solid ${V.c}44">
+      <div style="font-size:10px;font-weight:700;color:#64748B;letter-spacing:1px">CALIFICACIÓN FINAL</div>
+      ${svgRing(S.final)}
+      <div style="font-size:13px;font-weight:700;color:${V.c};background:${V.bg};border-radius:8px;padding:7px 16px">${V.text}</div>
+      <button onclick="goPage('captura')" style="font-size:11px;color:#94A3B8;background:transparent;border:1px solid #E2E8F0;border-radius:6px;padding:4px 11px;cursor:pointer">✏️ Editar datos</button>
+    </div>
+  </div>
+  <!-- KPIs -->
+  <div class="kpig">
+    ${kbox('📊','Valuación',S.sV,'P/E·PEG·DCF','24%')}
+    ${kbox('📈','Crecimiento',S.sC,'EPS·Rev·FCF','20%')}
+    ${kbox('💰','Rentabilidad',S.sR,'ROE·ROA·Marg','20%')}
+    ${kbox('🏦','Solidez',S.sS,'Deuda·Beta','17%')}
+    ${kbox('✨','Intangibles',S.sI,'Marca·Moat','12%')}
+  </div>
+  <!-- Métricas + Gráficas -->
+  <div class="mg2">
+    <div class="card">
+      <div class="chdr" style="grid-template-columns:1fr 72px 38px 58px"><span style="text-align:left">Métrica</span><span>Valor</span><span>Score</span><span>Bench.</span></div>
+      <div style="padding:4px 12px;background:#EFF6FF;font-size:10px;font-weight:700;color:#2563EB">📊 Valuación</div>
+      ${mrowH('P/E Ratio (TTM)',a.pe,S.pe,'< 25','',0,'https://finance.yahoo.com')}
+      ${mrowH('PEG Ratio (5 años)',a.peg,S.peg,'< 1.0','',1,'https://finance.yahoo.com')}
+      ${mrowH('P/E vs Sector AUTO',a.pesec,S.pesec,'< 1.0','',2,'https://finviz.com')}
+      ${mrowH('Descuento DCF AUTO',a.dcf,S.dcf,'> 20%','%',3,'https://simplywall.st')}
+      <div style="padding:4px 12px;background:#F0FDF4;font-size:10px;font-weight:700;color:#16A34A">💰 Rentabilidad</div>
+      ${mrowH('ROE — Return on Equity',a.roe,S.roe,'> 15%','%',4,'https://finance.yahoo.com')}
+      ${mrowH('ROA — Return on Assets',a.roa,S.roa,'> 10%','%',5,'https://finance.yahoo.com')}
+      ${mrowH('FCF Yield AUTO',a.fcfy,S.fcfy,'> 5%','%',6,'https://macrotrends.net')}
+      ${mrowH('Margen Ganancia Neto',a.margen,S.margen,'> 10%','%',7,'https://macrotrends.net')}
+      <div style="padding:4px 12px;background:#E0F2FE;font-size:10px;font-weight:700;color:#0891B2">🏦 Solidez</div>
+      ${mrowH('Deuda / Patrimonio D/E',a.de,S.de,'< 1.0','',8,'https://finance.yahoo.com')}
+      ${mrowH('Beta (5Y Monthly)',a.beta,S.beta,'0.8–1.2','',9,'https://finance.yahoo.com')}
+      ${mrowH('Current Ratio',a.cr,S.cr,'> 1.5','',10,'https://finance.yahoo.com')}
+      ${mrowH('Interest Coverage',a.icr,S.icr,'> 5','',11,'https://macrotrends.net')}
+      <div style="padding:4px 12px;background:#EDE9FE;font-size:10px;font-weight:700;color:#7C3AED">📈 Crecimiento AUTO</div>
+      ${mrowH('Crec. EPS Prom.',a.ceps,S.ceps,'> 10%','%',12,'https://macrotrends.net')}
+      ${mrowH('Crec. Ingresos Prom.',a.crev,S.crev,'> 8%','%',13,'https://macrotrends.net')}
+      ${mrowH('Crec. FCF Prom.',a.cfcf,S.cfcf,'> 10%','%',14,'https://macrotrends.net')}
+      ${mrowH('Crec. Deuda Anual AUTO',a.creud,S.creud,'< 10%','%',15,'https://macrotrends.net')}
+      ${mrowH('Volatilidad Utilidades AUTO',a.vol,S.vol,'< 20%','%',16,'https://macrotrends.net')}
+      <div style="padding:6px 12px;border-top:1px solid #F1F5F9;display:flex;justify-content:space-between;font-size:11px"><span style="color:#64748B">Dividendo Yield</span><span style="font-weight:700;color:#2563EB">${fn(a.div,'%')}</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card">
+        <div style="padding:10px 12px;font-size:11px;font-weight:700;color:#1E3A5F;border-bottom:1px solid #F1F5F9;display:flex;justify-content:space-between">
+          Histórico Financiero <a href="https://macrotrends.net" target="_blank" style="font-size:10px;color:#2563EB;font-weight:700">macrotrends.net →</a>
+        </div>
+        <div class="cg2">
+          <div class="cw"><div class="ctitle"><span>Ingresos ($M)</span>${tRev?`<span style="color:${tColor(tRev)}">${tIcon(tRev)}</span>`:''}</div>${svgBar(rv,'#2563EB')}</div>
+          <div class="cw"><div class="ctitle"><span>Net Income ($M)</span>${tNI?`<span style="color:${tColor(tNI)}">${tIcon(tNI)}</span>`:''}</div>${svgBar(ni,'#16A34A')}</div>
+          <div class="cw"><div class="ctitle">EPS ($)</div>${svgBar(ep,'#0891B2')}</div>
+          <div class="cw"><div class="ctitle">Free Cash Flow ($M)</div>${svgBar(fcf,'#7C3AED')}</div>
+          <div class="cw"><div class="ctitle">Deuda Total ($M)</div>${svgBar(deu,'#D97706')}</div>
+        </div>
+      </div>
+      <!-- Precio objetivo -->
+      <div class="card">
+        <div style="background:#1E3A5F;padding:7px 12px;font-size:11px;font-weight:700;color:#fff">🎯 Precio Objetivo & Margen de Seguridad</div>
+        <div class="pt-grid" style="grid-template-columns:1fr 1fr">
+          <div class="pt-box"><div style="font-size:10px;color:#64748B;margin-bottom:3px">Precio Actual</div><div style="font-size:18px;font-weight:700;color:#1E3A5F">${precio?'$'+precio.toFixed(2):'—'}</div></div>
+          <div class="pt-box"><div style="font-size:10px;color:#64748B;margin-bottom:3px">Precio Objetivo</div><div style="font-size:18px;font-weight:700;color:${pt&&precio&&pt>precio?'#16A34A':'#DC2626'}">${pt?'$'+pt.toFixed(2):'—'}</div></div>
+          <div class="pt-box"><div style="font-size:10px;color:#64748B;margin-bottom:3px">Upside Potencial</div><div style="font-size:18px;font-weight:700;color:${parseFloat(upside)>0?'#16A34A':'#DC2626'}">${upside?upside+'%':'—'}</div></div>
+          <div class="pt-box"><div style="font-size:10px;color:#64748B;margin-bottom:3px">Margen Seguridad</div><div style="font-size:18px;font-weight:700;color:${parseFloat(mSeg)>20?'#16A34A':parseFloat(mSeg)>10?'#D97706':'#DC2626'}">${mSeg?mSeg+'%':'—'}</div><div style="font-size:10px;color:#94A3B8">${parseFloat(mSeg)>25?'⭐ Excelente':parseFloat(mSeg)>15?'✅ Adecuado':'⚠️ Ajustado'}</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Semáforo riesgos -->
+  <div class="card">
+    <div style="background:#1E3A5F;padding:7px 12px;font-size:11px;font-weight:700;color:#fff">⚠️ Semáforo de Riesgos</div>
+    <div class="risk-grid">
+      ${risks.map(r=>`<div class="risk-item"><span style="font-size:17px;flex-shrink:0">${r.icon}</span><div><div style="font-size:11px;font-weight:700;color:#1E293B;margin-bottom:1px">${r.l} — ${r.v}</div><div style="font-size:10px;color:#94A3B8">${r.d}</div></div></div>`).join('')}
+    </div>
+  </div>
+  <!-- Comparador vs competidor -->
+  ${hasComp?`<div class="card">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;background:#1E3A5F">
+      <div style="padding:8px 12px;font-size:10px;font-weight:700;color:#fff">⚔️ vs Competidor</div>
+      <div style="padding:8px 12px;font-size:10px;font-weight:700;color:#fff;text-align:center">${a.ticker}</div>
+      <div style="padding:8px 12px;font-size:10px;font-weight:700;color:#fff;text-align:center">${a.comp.ticker}</div>
+    </div>
+    ${[['P/E',a.pe,a.comp.pe,'lower'],['ROE (%)',a.roe,a.comp.roe,'higher'],['Margen (%)',a.margen,a.comp.margen,'higher'],['Crec. EPS (%)',a.ceps,a.comp.ceps,'higher'],['D/E',a.de,a.comp.de,'lower']].map(([l,v1,v2,b],i)=>{
+      const n1=parseFloat(v1),n2=parseFloat(v2);
+      const w1=!isNaN(n1)&&!isNaN(n2)&&((b==='higher'&&n1>n2)||(b==='lower'&&n1<n2));
+      const w2=!isNaN(n1)&&!isNaN(n2)&&((b==='higher'&&n2>n1)||(b==='lower'&&n2<n1));
+      const bg=i%2===0?'#fff':'#F8FAFC';
+      return`<div style="display:grid;grid-template-columns:2fr 1fr 1fr;border-bottom:1px solid #F1F5F9;background:${bg}">
+        <div style="padding:6px 12px;font-size:11px;color:#64748B">${l}</div>
+        <div style="padding:6px 12px;font-size:11px;font-weight:${w1?700:400};color:${w1?'#16A34A':w2?'#DC2626':'#1E293B'};text-align:center">${v1||'—'}${w1?' ✓':''}</div>
+        <div style="padding:6px 12px;font-size:11px;font-weight:${w2?700:400};color:${w2?'#16A34A':w1?'#DC2626':'#1E293B'};text-align:center">${v2||'—'}${w2?' ✓':''}</div>
+      </div>`;
+    }).join('')}
+  </div>`:''}
+  <!-- Intangibles -->
+  <div class="card">
+    <div style="background:#1E3A5F;padding:7px 12px;font-size:11px;font-weight:700;color:#fff;display:flex;justify-content:space-between">
+      <span>✨ Aspectos Intangibles</span><span style="font-size:10px;color:#F59E0B">Total: ${iTotal.toFixed(2)} / 10</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr)">
+      ${INTANGIBLES.map((intan,i)=>{const {c,bg}=clr(it[intan.k]);const pond=it[intan.k]?(it[intan.k]*intan.peso/100).toFixed(2):'—';
+      return`<div style="padding:9px 12px;border-bottom:1px solid #F1F5F9;border-right:${i%3!==2?'1px solid #F1F5F9':'none'};background:${i%2===0?'#fff':'#F8FAFC'}">
+        <div style="font-size:10px;font-weight:700;color:#1E293B;margin-bottom:3px">${intan.l}</div>
+        <div style="display:flex;align-items:center;gap:5px">
+          <span style="font-size:16px;font-weight:700;color:${c};background:${bg};border-radius:5px;padding:1px 7px">${it[intan.k]||'—'}</span>
+          <span style="font-size:10px;color:#94A3B8">${intan.peso}% → ${pond}</span>
+        </div>
+      </div>`;}).join('')}
+    </div>
+  </div>
+  <!-- Checklist -->
+  <div class="card">
+    <div style="background:#1E3A5F;padding:7px 12px;font-size:11px;font-weight:700;color:#fff;display:flex;justify-content:space-between">
+      <span>✅ Checklist de Calidad</span><span style="color:#F59E0B">${checkScores[a.id]||0}/100 pts</span>
+    </div>
+    <div style="padding:10px 12px">
+      <div style="height:6px;background:#F1F5F9;border-radius:20px;margin-bottom:9px;overflow:hidden">
+        <div style="height:100%;width:${checkScores[a.id]||0}%;background:${(checkScores[a.id]||0)>=70?'#16A34A':(checkScores[a.id]||0)>=50?'#D97706':'#DC2626'};border-radius:20px"></div>
+      </div>
+      ${CHECKLIST.map(cl=>{const checked=(a.checks||{})[cl.id];
+      return`<div style="display:flex;align-items:center;gap:7px;padding:3px 0;border-bottom:1px solid #F9FAFB">
+        <span style="font-size:13px">${checked?'✅':'⬜'}</span>
+        <span style="font-size:10px;color:${checked?'#1E293B':'#94A3B8'};flex:1">${cl.text}</span>
+        <span style="font-size:10px;font-weight:700;color:${checked?'#16A34A':'#CBD5E1'}">${cl.pts}pts</span>
+      </div>`;}).join('')}
+    </div>
+  </div>
+  <!-- Guía calificación -->
+  <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px 14px">
+    <div style="font-size:10px;font-weight:700;color:#1E3A5F;margin-bottom:7px">Guía de calificación</div>
+    ${[['8.5–10','⭐ Compra Fuerte','#16A34A','#F0FDF4'],['7.0–8.4','✅ Compra / Mantener','#2563EB','#EFF6FF'],['5.5–6.9','⏳ Neutral / Esperar','#D97706','#FFFBEB'],['4.0–5.4','🔻 Esperar Mejor Precio','#EA580C','#FFF7ED'],['0.0–3.9','🚫 Evitar','#DC2626','#FEF2F2']].map(([r,l,c,bg])=>`
+    <div class="grow"><span style="font-size:10px;font-weight:700;color:#1E293B;min-width:46px;text-align:right">${r}</span><span class="gb" style="color:${c};background:${bg}">${l}</span></div>`).join('')}
+  </div>
+  <div class="foot">Análisis basado en datos capturados manualmente · No constituye asesoría financiera · Haz siempre tu propia investigación (DYOR)</div>
+  </div>`;
+}
+
+function renderETFDash(a){
+  const S=calcETF(a),V=vrd(S.final);
+  const holdings=a.top_holdings?a.top_holdings.split(',').map(s=>s.trim()).filter(Boolean):[];
+  return`<div class="dash-wrap">
+  <div class="r2">
+    <div class="card" style="padding:16px 20px">
+      <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:10px">
+        <div style="width:44px;height:44px;border-radius:10px;background:#EDE9FE;color:#7C3AED;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;text-align:center">ETF</div>
+        <div style="flex:1">
+          <div style="font-size:19px;font-weight:700;color:#1E3A5F">${a.ticker}</div>
+          <div style="font-size:12px;color:#1E293B;margin-top:1px">${a.nombre||'—'}</div>
+          <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap">
+            ${[a.gestora,a.categoria,a.indice].filter(Boolean).map(t=>`<span style="font-size:10px;font-weight:700;background:#EFF6FF;color:#2563EB;border-radius:20px;padding:2px 9px">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:22px;font-weight:700;color:#1E3A5F">${a.precio?'$'+parseFloat(a.precio).toFixed(2):'—'}</div>
+          <div style="font-size:10px;color:#94A3B8">AUM: ${a.aum?'$'+Math.round(parseFloat(a.aum)/1000)+'B':'—'}</div>
+          <div style="font-size:10px;color:#94A3B8">Gastos: ${a.expense_ratio?a.expense_ratio+'%':'—'}</div>
+        </div>
+      </div>
+      ${a.fortalezas?`<div style="padding:6px 12px;background:#F0FDF4;border-radius:8px;font-size:10px;color:#16A34A;margin-bottom:6px">✅ ${a.fortalezas}</div>`:''}
+      ${a.debilidades?`<div style="padding:6px 12px;background:#FEF2F2;border-radius:8px;font-size:10px;color:#DC2626">⚠️ ${a.debilidades}</div>`:''}
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:18px;text-align:center;border-top:4px solid ${V.c};border:1.5px solid ${V.c}44">
+      <div style="font-size:10px;font-weight:700;color:#64748B;letter-spacing:1px">CALIFICACIÓN ETF</div>
+      ${svgRing(S.final)}
+      <div style="font-size:13px;font-weight:700;color:${V.c};background:${V.bg};border-radius:8px;padding:7px 16px">${V.text}</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+    ${kbox('📈','Rendimiento',S.sP,'1Y·3Y·5Y·Sharpe','55%')}
+    ${kbox('💰','Eficiencia',S.sR,'Expense·Beta','30%')}
+    ${kbox('💵','Dividendo',S.sD,'Dividend Yield','15%')}
+  </div>
+  <div class="mg2">
+    <div class="card">
+      <div class="chdr" style="grid-template-columns:1fr 72px 38px 58px"><span style="text-align:left">Métrica</span><span>Valor</span><span>Score</span><span>Bench.</span></div>
+      ${mrowH('Expense Ratio',a.expense_ratio,sc(a.expense_ratio,SF.expense),'< 0.2%','%',0,'https://etfdb.com')}
+      ${mrowH('Dividend Yield',a.dividend_yield,sc(a.dividend_yield,SF.div_etf),'> 1%','%',1,'https://finance.yahoo.com')}
+      ${mrowH('Beta (5Y)',a.beta,sc(a.beta,SF.beta),'≈ 1.0','',2,'https://finance.yahoo.com')}
+      ${mrowH('Sharpe Ratio',a.sharpe,sc(a.sharpe,SF.sharpe),'> 1.0','',3,'https://etfdb.com')}
+      ${mrowH('Retorno 1 año',a.ret1y,sc(a.ret1y,SF.ret1y),'> 10%','%',4,'https://finance.yahoo.com')}
+      ${mrowH('Retorno 3 años',a.ret3y,sc(a.ret3y,SF.ret3y),'> 8%','%',5,'https://finance.yahoo.com')}
+      ${mrowH('Retorno 5 años',a.ret5y,sc(a.ret5y,SF.ret5y),'> 7%','%',6,'https://finance.yahoo.com')}
+      ${mrowH('Retorno 10 años',a.ret10y,null,'ref','%',7,'https://finance.yahoo.com')}
+      ${mrowH('Núm. Holdings',a.num_holdings,null,'—','',8)}
+    </div>
+    <div class="card">
+      ${holdings.length?`<div style="background:#1E3A5F;padding:7px 12px;font-size:11px;font-weight:700;color:#fff">🏆 Top Holdings</div>
+      ${holdings.map((h,i)=>`<div style="padding:7px 12px;border-bottom:1px solid #F1F5F9;font-size:11px;color:#1E293B;background:${i%2===0?'#fff':'#F8FAFC'}">${i+1}. ${h}</div>`).join('')}`:'<div style="padding:14px 12px;font-size:11px;color:#94A3B8;text-align:center">Agrega top holdings en Captura</div>'}
+    </div>
+  </div>
+  <div class="foot">Análisis ETF basado en datos capturados · No constituye asesoría financiera</div>
+  </div>`;
+}
+
+function renderComparativa(){
+  const montoS=parseFloat(document.getElementById('montoStocks')?.value)||0;
+  const montoE=parseFloat(document.getElementById('montoEtfs')?.value)||0;
+  const stocks=assets.filter(a=>a.type==='stock');
+  const etfs=assets.filter(a=>a.type==='etf');
+  const allSorted=[...assets].sort((a,b)=>{
+    const sa=a.type==='etf'?calcETF(a).final||0:calcStock(a).final||0;
+    const sb=b.type==='etf'?calcETF(b).final||0:calcStock(b).final||0;
+    return sb-sa;
+  });
+
+  function allocTable(items,monto,title,color){
+    if(!items.length)return'';
+    const scores=items.map(a=>({a,score:a.type==='etf'?calcETF(a).final||5:calcStock(a).final||5}));
+    const total=scores.reduce((acc,s)=>acc+s.score,0);
+    const allocs=scores.map(({a,score})=>({a,score,pct:Math.round(score/total*1000)/10,monto_alloc:Math.round(score/total*monto*100)/100})).sort((x,y)=>y.score-x.score);
+    return`<div class="card" style="margin-bottom:14px">
+      <div style="background:${color};padding:10px 16px;font-size:12px;font-weight:700;color:#fff;display:flex;justify-content:space-between">
+        <span>${title}</span><span style="font-weight:400;opacity:.8">Total: $${monto.toLocaleString('en-US',{minimumFractionDigits:2})}</span>
+      </div>
+      ${allocs.map((item,i)=>{
+        const V=vrd(item.score);const {c,bg}=clr(item.score);
+        return`<div style="padding:12px 16px;border-bottom:1px solid #F1F5F9;background:${i%2===0?'#fff':'#F8FAFC'}">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+            <div style="width:34px;height:34px;border-radius:8px;background:${bg};color:${c};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${item.a.ticker.slice(0,2)}</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700;color:#1E3A5F">${item.a.ticker} <span style="font-size:11px;font-weight:400;color:#64748B">${item.a.nombre||''}</span></div>
+              <div style="display:flex;gap:7px;margin-top:3px">
+                <span style="font-size:10px;font-weight:700;color:${c};background:${bg};border-radius:20px;padding:1px 8px">Score: ${item.score.toFixed(1)}</span>
+                <span style="font-size:10px;font-weight:700;color:${V.c};background:${V.bg};border-radius:20px;padding:1px 8px">${V.text}</span>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div style="font-size:20px;font-weight:700;color:#1E3A5F">$${item.monto_alloc.toFixed(2)}</div>
+              <div style="font-size:13px;font-weight:700;color:${c}">${item.pct}%</div>
+            </div>
+          </div>
+          <div class="alloc-bar"><div class="alloc-fill" style="width:${item.pct}%;background:${c}"></div></div>
+        </div>`;
+      }).join('')}
+      <div style="padding:9px 16px;background:#F8FAFC;font-size:10px;color:#64748B;font-style:italic;line-height:1.5">
+        💡 Distribución calculada proporcionalmente al score fundamental de cada ${items[0]?.type==='etf'?'ETF':'acción'}. Mayor score = mayor peso en el portafolio.
+      </div>
+    </div>`;
+  }
+
+  return`<div class="dash-wrap">
+  <!-- Banner -->
+  <div class="comp-banner">
+    <div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:5px">📊 Comparativa & Diversificación del Portafolio</div>
+    <div style="font-size:12px;color:#C4B5FD;margin-bottom:14px">${assets.length} activos analizados · ${stocks.length} acciones · ${etfs.length} ETFs</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+      ${[
+        {l:'Mejor calificado',v:allSorted[0]?.ticker||'—',sub:allSorted[0]?(allSorted[0].type==='etf'?calcETF(allSorted[0]).final:calcStock(allSorted[0]).final)?.toFixed(1)+' pts':'—'},
+        {l:'Inversión Acciones',v:montoS?'$'+montoS.toFixed(2):'Sin monto',sub:stocks.length+' acciones'},
+        {l:'Inversión ETFs',v:montoE?'$'+montoE.toFixed(2):'Sin monto',sub:etfs.length+' ETFs'},
+        {l:'Score Promedio',v:allSorted.length?(allSorted.reduce((acc,a)=>{const s=a.type==='etf'?calcETF(a).final||0:calcStock(a).final||0;return acc+s;},0)/allSorted.length).toFixed(1):'—',sub:'del portafolio'},
+      ].map(({l,v,sub})=>`<div style="background:rgba(255,255,255,.1);border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:10px;color:#C4B5FD;margin-bottom:3px">${l}</div>
+        <div style="font-size:17px;font-weight:700;color:#fff">${v}</div>
+        <div style="font-size:10px;color:#A78BFA;margin-top:2px">${sub}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <!-- Ranking -->
+  <div class="card">
+    <div style="background:#1E3A5F;padding:9px 16px;font-size:12px;font-weight:700;color:#fff">🏆 Ranking — de mayor a menor calificación</div>
+    <div style="overflow-x:auto">
+      <table class="rank-table">
+        <thead><tr><th>#</th><th>Ticker</th><th>Tipo</th><th>Score Final</th><th>Veredicto</th><th>Dim. 1</th><th>Dim. 2</th><th>Dim. 3</th><th>Dim. 4</th></tr></thead>
+        <tbody>
+          ${allSorted.map((a,i)=>{
+            const isETF=a.type==='etf';
+            const S=isETF?calcETF(a):calcStock(a);const V=vrd(S.final);const {c}=clr(S.final);
+            return`<tr>
+              <td style="font-weight:700;color:${i===0?'#F59E0B':i===1?'#94A3B8':i===2?'#D97706':'#64748B'}">${i+1}</td>
+              <td style="text-align:left"><div style="font-weight:700;color:#1E3A5F">${a.ticker}</div><div style="font-size:9px;color:#94A3B8">${(a.nombre||'').slice(0,18)}</div></td>
+              <td><span style="font-size:10px;font-weight:700;background:${isETF?'#EDE9FE':'#EFF6FF'};color:${isETF?'#7C3AED':'#2563EB'};border-radius:20px;padding:2px 8px">${isETF?'ETF':'Acción'}</span></td>
+              <td><span style="font-size:15px;font-weight:700;color:${c}">${S.final!=null?S.final.toFixed(2):'—'}</span></td>
+              <td><span style="font-size:10px;font-weight:700;color:${V.c};background:${V.bg};border-radius:20px;padding:2px 8px;white-space:nowrap">${V.text}</span></td>
+              ${[isETF?S.sP:S.sV,isETF?S.sR:S.sC,isETF?S.sD:S.sR,isETF?null:S.sS].map(s=>'<td>'+(s!=null?'<span style="font-weight:700;color:'+clr(s).c+';background:'+clr(s).bg+';border-radius:5px;padding:2px 7px">'+s.toFixed(1)+'</span>':'<span style="color:#94A3B8">—</span>')+'</td>').join('')}
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <!-- Distribución -->
+  ${allocTable(stocks,montoS,'💼 Distribución Recomendada — Acciones','#1E3A5F')}
+  ${allocTable(etfs,montoE,'📦 Distribución Recomendada — ETFs','#7C3AED')}
+  <div style="padding:12px 16px;background:#FFFBEB;border:1px solid #FCD34D;border-radius:10px;font-size:11px;color:#92400E;line-height:1.6">
+    ⚠️ <strong>Importante:</strong> La distribución es una sugerencia matemática basada en scores del análisis fundamental. No constituye asesoría financiera. La decisión final — timing, contexto macroeconómico, tolerancia al riesgo y horizonte de inversión — es tuya.
+  </div>
+  <div class="foot">Análisis comparativo generado con datos capturados manualmente · DYOR</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  HISTORIAL
+// ═══════════════════════════════════════════════════
+function saveToHistory(){
+  const hist=JSON.parse(localStorage.getItem('aph')||'[]');
+  const entry={
+    fecha:new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}),
+    ts:Date.now(),
+    assets:assets.map(a=>({...a,intan:intanScores[a.id]||{},checks:a.checks||{},checkTotal:checkScores[a.id]||0})),
+    montoStocks:document.getElementById('montoStocks')?.value||'',
+    montoEtfs:document.getElementById('montoEtfs')?.value||''
+  };
+  hist.unshift(entry);
+  localStorage.setItem('aph',JSON.stringify(hist.slice(0,30)));
+}
+
+function renderHist(){
+  const hist=JSON.parse(localStorage.getItem('aph')||'[]');
+  const wrap=document.getElementById('histList');
+  if(!hist.length){
+    wrap.innerHTML=`<div style="padding:50px 20px;text-align:center"><div style="font-size:40px;margin-bottom:12px">🗂</div><div style="font-size:16px;font-weight:700;color:#1E3A5F;margin-bottom:5px">Sin análisis guardados</div><div style="font-size:11px;color:#94A3B8">Genera tu primer dashboard desde Captura</div></div>`;
+    return;
+  }
+  wrap.innerHTML=hist.map((entry,i)=>{
+    const tickers=entry.assets.map(a=>a.ticker).join(', ');
+    const avgScore=entry.assets.reduce((acc,a)=>{
+      const s=a.type==='etf'?calcETF(computeAutos(a)).final||0:calcStock(computeAutos(a)).final||0;
+      return acc+s;
+    },0)/entry.assets.length;
+    const {c,bg}=clr(avgScore);
+    const V=vrd(avgScore);
+    return`<div class="hist-card" onclick="loadHistory(${i})">
+      <div style="width:40px;height:40px;border-radius:9px;background:#EFF6FF;color:#2563EB;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">📊</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:700;color:#1E3A5F">${tickers}</div>
+        <div style="font-size:11px;color:#64748B">${entry.assets.length} activo${entry.assets.length!==1?'s':''} · ${entry.assets.filter(a=>a.type==='stock').length} acciones · ${entry.assets.filter(a=>a.type==='etf').length} ETFs</div>
+        <div style="font-size:10px;color:#94A3B8;margin-top:2px">📅 ${entry.fecha}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:21px;font-weight:700;color:${c}">${avgScore.toFixed(1)}</div>
+        <div style="font-size:10px;font-weight:700;color:${c};background:${bg};border-radius:20px;padding:2px 8px;margin-top:3px;display:inline-block">${V.text}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function loadHistory(i){
+  const hist=JSON.parse(localStorage.getItem('aph')||'[]');
+  const entry=hist[i];
+  if(!entry)return;
+  assets=entry.assets.map(a=>{
+    const na={...a};
+    intanScores[na.id]=na.intan||{};
+    checkScores[na.id]=na.checkTotal||0;
+    return na;
+  });
+  document.getElementById('montoStocks').value=entry.montoStocks||'';
+  document.getElementById('montoEtfs').value=entry.montoEtfs||'';
+  renderCapture();
+  generateDash();
+}
+
+function clearHist(){
+  if(!confirm('¿Limpiar todo el historial?'))return;
+  localStorage.removeItem('aph');
+  renderHist();
+}
+
+// ═══════════════════════════════════════════════════
+//  NAVIGATION & INIT
+// ═══════════════════════════════════════════════════
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.ntab').forEach((t,i)=>t.classList.toggle('active',['captura','dashboard','historial','guia'][i]===id));
+  if(id==='historial')renderHist();
+}
+
+function setMode(mode){
+  currentMode=mode;
+  document.getElementById('btnModeList').classList.toggle('active',mode==='list');
+  document.getElementById('btnModeForm').classList.toggle('active',mode==='form');
+  document.getElementById('modeList').style.display=mode==='list'?'block':'none';
+  document.getElementById('modeForm').style.display=mode==='form'?'block':'none';
+  if(mode==='form'){renderFormTabs();renderFormContent();}
+}
+
+function renderCapture(){
+  if(currentMode==='list')renderListTable();
+  else{renderFormTabs();renderFormContent();}
+}
+
+function tg(id){document.getElementById(id).classList.toggle('open');}
+
+
+// ═══════════════════════════════════════════════════
+//  QUICK CAPTURE ENGINE
+// ═══════════════════════════════════════════════════
+let qcSelected = []; // [{ticker, type}]
+let qcParsed = {};   // {ticker: {field: value}}
+
+// ── FIELD MAP: keywords → asset field name ──────────
+// Each entry: [regex pattern, field key, transform fn]
+const QC_FIELD_MAP = [
+  // Identification
+  [/precio\s*actual|stock\s*price|current\s*price|price|cotizaci[oó]n/i,        'precio',   parseNum],
+  [/nombre.*empresa|nombre.*etf|company.*name|fund.*name/i,                         'nombre',   parseStr],
+  [/cap.*mercado|market\s*cap/i,                                                   'mktcap',   parseMktCap],
+  [/dividendo?\s*yield|dividend\s*yield|div.*yield/i,                              'div',      parseNum],
+  // Valuation
+  [/trailing\s*p\/?e|p\/?e\s*ratio|p\/?e\s*ttm|price.*earn|relaci[oó]n.*precio/i, 'pe',       parseNum],
+  [/peg\s*ratio|peg|price.*earnings.*growth/i,                                   'peg',      parseNum],
+  [/precio\s*objetivo|target\s*price|price\s*target/i,                             'ptarget',  parseNum],
+  [/precio.*entrada|entry\s*price/i,                                               'pentry',   parseNum],
+  [/dcf|descuento.*intrínseco|intrinsic.*discount/i,                               'dcf',      parseNum],
+  // Profitability
+  [/return\s*on\s*equity|roe|retorno.*capital/i,                                 'roe',      parsePct],
+  [/return\s*on\s*assets|roa/i,                                                  'roa',      parsePct],
+  [/net.*profit\s*margin|margen.*neto|net\s*margin|profit\s*margin/i,              'margen',   parsePct],
+  [/fcf\s*yield|free.*cash.*flow.*yield/i,                                         'fcfy',     parsePct],
+  // Solidity
+  [/debt.*equity|d\/?e\s*ratio|deuda.*patrimonio|total\s*debt.*equity/i,           'de',       parseNum],
+  [/beta/i,                                                                       'beta',     parseNum],
+  [/current\s*ratio|raz[oó]n\s*corriente/i,                                        'cr',       parseNum],
+  [/interest\s*coverage|icr|cobertura.*inter/i,                                  'icr',      parseNum],
+  // Growth (auto but can be entered)
+  [/crec.*eps|eps.*growth|crecimiento.*eps/i,                                       'ceps',     parsePct],
+  [/crec.*ingresos|revenue.*growth|crec.*revenue/i,                                'crev',     parsePct],
+  [/crec.*fcf|fcf.*growth/i,                                                        'cfcf',     parsePct],
+  // ETF specific
+  [/expense\s*ratio|gastos|costo\s*anual/i,                                         'expense_ratio', parseNum],
+  [/sharpe/i,                                                                      'sharpe',   parseNum],
+  // Intangibles (values 1-10)
+  [/intan.*brand|brand.*valor|brand.*value|marca.*valor/i,                          'intan_brand',      parseNum],
+  [/intan.*moat|moat|ventaja.*comp|competitive.*advan/i,                            'intan_moat',       parseNum],
+  [/intan.*innov|innov/i,                                                            'intan_innovation', parseNum],
+  [/intan.*manag|manag.*direcc|direcc|management/i,                                 'intan_management', parseNum],
+  [/intan.*domin|market.*domin|dominan/i,                                           'intan_dominance',  parseNum],
+  [/intan.*cultur|cultura|esg/i,                                                    'intan_culture',    parseNum],
+  [/retorno?\s*1\s*a[ñn]|1\s*year?\s*ret|1y\s*ret|ret.*1y/i,                      'ret1y',    parsePct],
+  [/retorno?\s*3\s*a[ñn]|3\s*year?\s*ret|3y\s*ret|ret.*3y/i,                      'ret3y',    parsePct],
+  [/retorno?\s*5\s*a[ñn]|5\s*year?\s*ret|5y\s*ret|ret.*5y/i,                      'ret5y',    parsePct],
+  [/retorno?\s*10\s*a[ñn]|10\s*year?\s*ret|10y\s*ret/i,                           'ret10y',   parsePct],
+  [/aum|assets\s*under|activos.*gesti/i,                                          'aum',      parseMktCap],
+  [/n[uú]m.*holdings|num.*holdings|number.*hold/i,                                 'num_holdings', parseNum],
+  [/\bsector\b/i,                                                                   'sector',   parseStr],
+  [/[íi]ndice|index\s*track/i,                                                      'indice',   parseStr],
+  [/categor[íi]a|category/i,                                                        'categoria',parseStr],
+  [/gestora|provider|issuer/i,                                                       'gestora',  parseStr],
+  // Historic fields
+  [/2021.*ingreso|ingreso.*2021|2021.*revenue|revenue.*2021/i,                     'h2021_revenue',    parseNum],
+  [/2022.*ingreso|ingreso.*2022|2022.*revenue|revenue.*2022/i,                     'h2022_revenue',    parseNum],
+  [/2023.*ingreso|ingreso.*2023|2023.*revenue|revenue.*2023/i,                     'h2023_revenue',    parseNum],
+  [/2024.*ingreso|ingreso.*2024|2024.*revenue|revenue.*2024/i,                     'h2024_revenue',    parseNum],
+  [/2025.*ingreso|ingreso.*2025|2025.*revenue|revenue.*2025/i,                     'h2025_revenue',    parseNum],
+  [/2021.*net.*income|net.*income.*2021|2021.*ganancia/i,                          'h2021_net_income', parseNum],
+  [/2022.*net.*income|net.*income.*2022/i,                                         'h2022_net_income', parseNum],
+  [/2023.*net.*income|net.*income.*2023/i,                                         'h2023_net_income', parseNum],
+  [/2024.*net.*income|net.*income.*2024/i,                                         'h2024_net_income', parseNum],
+  [/2025.*net.*income|net.*income.*2025/i,                                         'h2025_net_income', parseNum],
+  [/2021.*\beps\b/i,                                                              'h2021_eps',        parseNum],
+  [/2022.*\beps\b/i,                                                              'h2022_eps',        parseNum],
+  [/2023.*\beps\b/i,                                                              'h2023_eps',        parseNum],
+  [/2024.*\beps\b/i,                                                              'h2024_eps',        parseNum],
+  [/2025.*\beps\b/i,                                                              'h2025_eps',        parseNum],
+  // Historic FCF
+  [/2021.*\bfcf\b|fcf.*2021|free.*cash.*2021|2021.*free.*cash/i,                 'h2021_fcf',        parseNum],
+  [/2022.*\bfcf\b|fcf.*2022|free.*cash.*2022|2022.*free.*cash/i,                 'h2022_fcf',        parseNum],
+  [/2023.*\bfcf\b|fcf.*2023|free.*cash.*2023|2023.*free.*cash/i,                 'h2023_fcf',        parseNum],
+  [/2024.*\bfcf\b|fcf.*2024|free.*cash.*2024|2024.*free.*cash/i,                 'h2024_fcf',        parseNum],
+  [/2025.*\bfcf\b|fcf.*2025|free.*cash.*2025|2025.*free.*cash/i,                 'h2025_fcf',        parseNum],
+  // Historic Deuda
+  [/2021.*deuda|deuda.*2021|2021.*debt|debt.*2021/i,                                'h2021_deuda',      parseNum],
+  // Checklist (value 0 or 1)
+  [/cl1.*ceo|ceo.*fundador|founder.*ceo|ceo.*founder/i,                            'cl_cl0',           parseNum],
+  [/cl2.*insider|insider.*5|insiders.*poseen/i,                                     'cl_cl1',           parseNum],
+  [/cl3.*recompra|buyback|recompra.*acciones/i,                                     'cl_cl2',           parseNum],
+  [/cl4.*dividend|dividendo.*crec|dividendos.*crecien/i,                            'cl_cl3',           parseNum],
+  [/cl5.*deuda.*reduc|deuda.*estable|debt.*reduc/i,                                 'cl_cl4',           parseNum],
+  [/cl6.*ventaja|cl6.*moat|ventaja.*competitiva/i,                                  'cl_cl5',           parseNum],
+  [/cl7.*fcf.*positivo|fcf.*creciente/i,                                            'cl_cl6',           parseNum],
+  [/cl8.*ingresos.*crec|revenue.*growing/i,                                         'cl_cl7',           parseNum],
+  [/cl9.*m[aá]rgenes|margins.*stable/i,                                             'cl_cl8',           parseNum],
+  [/cl10.*gu[íi]as|supera.*guias|beats.*guidance/i,                                 'cl_cl9',           parseNum],
+  [/2022.*deuda|deuda.*2022|2022.*debt|debt.*2022/i,                                'h2022_deuda',      parseNum],
+  [/2023.*deuda|deuda.*2023|2023.*debt|debt.*2023/i,                                'h2023_deuda',      parseNum],
+  [/2024.*deuda|deuda.*2024|2024.*debt|debt.*2024/i,                                'h2024_deuda',      parseNum],
+  [/2025.*deuda|deuda.*2025|2025.*debt|debt.*2025/i,                                'h2025_deuda',      parseNum],
+];
+
+// Human-readable labels for preview
+const QC_LABELS = {
+  precio:'Precio ($)',mktcap:'Market Cap ($M)',div:'Div. Yield (%)',
+  pe:'P/E Ratio',peg:'PEG Ratio',ptarget:'Precio Objetivo',dcf:'DCF (%)',
+  roe:'ROE (%)',roa:'ROA (%)',margen:'Margen Neto (%)',fcfy:'FCF Yield (%)',
+  de:'D/E Ratio',beta:'Beta',cr:'Current Ratio',icr:'ICR',
+  ceps:'Crec. EPS (%)',crev:'Crec. Ingresos (%)',cfcf:'Crec. FCF (%)',
+  expense_ratio:'Expense Ratio (%)',sharpe:'Sharpe Ratio',
+  ret1y:'Retorno 1Y (%)',ret3y:'Retorno 3Y (%)',ret5y:'Retorno 5Y (%)',ret10y:'Retorno 10Y (%)',
+  aum:'AUM ($M)',num_holdings:'Núm. Holdings',indice:'Índice',categoria:'Categoría',gestora:'Gestora',
+};
+
+// ── Value parsers ─────────────────────────────────────
+function parseNum(s){
+  if(!s)return null;
+  // Remove $, commas, spaces, B/M/T suffixes
+  let clean=s.toString().replace(/[$,\s]/g,'').trim();
+  // Handle B/M/T multipliers  
+  const mult={'B':1000,'M':1,'T':1000000,'K':0.001};
+  const mMatch=clean.match(/^([\d.]+)([BMTKbmtk])$/);
+  if(mMatch){const v=parseFloat(mMatch[1]),m=mult[mMatch[2].toUpperCase()];return isNaN(v)?null:v*m;}
+  // Handle % sign
+  clean=clean.replace('%','');
+  const n=parseFloat(clean);
+  return isNaN(n)?null:n;
+}
+function parsePct(s){
+  if(!s)return null;
+  let clean=s.toString().replace(/[$,%\s]/g,'').trim();
+  const n=parseFloat(clean);
+  return isNaN(n)?null:n;
+}
+function parseMktCap(s){
+  if(!s)return null;
+  let clean=s.toString().replace(/[$,\s]/g,'').trim().toUpperCase();
+  if(clean.endsWith('T'))return parseFloat(clean)*1000000;
+  if(clean.endsWith('B'))return parseFloat(clean)*1000;
+  if(clean.endsWith('M'))return parseFloat(clean);
+  const n=parseFloat(clean);
+  // If number > 1000, assume already in millions
+  return isNaN(n)?null:(n>1000?n/1000000:n);
+}
+function parseStr(s){return s?s.toString().trim():null;}
+
+// ── Main parser ───────────────────────────────────────
+function parseRawText(text){
+  if(!text||!text.trim())return{};
+  const lines=text.split('\n').map(l=>l.trim()).filter(l=>l);
+  const result={}; // {ticker: {field: value}}
+  
+  // Try to detect columns (pipe-separated or tab-separated table)
+  const hasPipes=lines.some(l=>l.includes('|'));
+  const hasTabs=lines.some(l=>l.includes('\t'));
+  
+  if(hasPipes){
+    return parsePipeTable(lines);
+  } else if(hasTabs){
+    return parseTabTable(lines);
+  } else {
+    return parseKeyValueText(lines);
+  }
+}
+
+function parsePipeTable(lines){
+  const result={};
+  // Find header row (contains ticker names or CAMPO)
+  let headerRow=null, headerIdx=0;
+  for(let i=0;i<Math.min(5,lines.length);i++){
+    const cells=lines[i].split('|').map(c=>c.trim());
+    if(cells.length>=2){
+      headerRow=cells;headerIdx=i;break;
+    }
+  }
+  if(!headerRow)return parseKeyValueText(lines);
+  
+  // Detect tickers in header (skip first col which is usually "CAMPO")
+  const colTickers=[];
+  for(let c=1;c<headerRow.length;c++){
+    const cell=headerRow[c].toUpperCase().trim();
+    if(cell&&cell!==''&&cell!=='—'&&!cell.includes('CAMPO')){
+      colTickers.push(cell.split(/\s+/)[0]); // first word
+    }
+  }
+  colTickers.forEach(t=>{result[t]={};});
+  
+  // Parse data rows
+  for(let i=headerIdx+1;i<lines.length;i++){
+    const line=lines[i];
+    if(line.match(/^[-─═]+/))continue; // separator line
+    const cells=line.split('|').map(c=>c.trim());
+    if(cells.length<2)continue;
+    const rowLabel=cells[0];
+    
+    // Match row label to field
+    let matchedField=null, parser=parseNum;
+    for(const [re,field,fn] of QC_FIELD_MAP){
+      if(re.test(rowLabel)){matchedField=field;parser=fn;break;}
+    }
+    if(!matchedField)continue;
+    
+    // Extract values per ticker column
+    colTickers.forEach((ticker,ci)=>{
+      const rawVal=cells[ci+1];
+      if(!rawVal||rawVal==='—'||rawVal==='')return;
+      const parsed=parser(rawVal);
+      if(parsed!==null)result[ticker][matchedField]=parsed;
+    });
+  }
+  return result;
+}
+
+function parseTabTable(lines){
+  const result={};
+  const headerCells=lines[0].split('\t').map(c=>c.trim());
+  const colTickers=headerCells.slice(1).map(c=>c.toUpperCase().split(/\s+/)[0]).filter(Boolean);
+  colTickers.forEach(t=>{result[t]={};});
+  for(let i=1;i<lines.length;i++){
+    const cells=lines[i].split('\t').map(c=>c.trim());
+    const rowLabel=cells[0];
+    let matchedField=null,parser=parseNum;
+    for(const [re,field,fn] of QC_FIELD_MAP){
+      if(re.test(rowLabel)){matchedField=field;parser=fn;break;}
+    }
+    if(!matchedField)continue;
+    colTickers.forEach((ticker,ci)=>{
+      const rawVal=cells[ci+1];
+      if(!rawVal||rawVal==='—'||rawVal==='')return;
+      const parsed=parser(rawVal);
+      if(parsed!==null)result[ticker][matchedField]=parsed;
+    });
+  }
+  return result;
+}
+
+function parseKeyValueText(lines){
+  // Single-asset key:value or key value format
+  // Works for Yahoo Finance, Finviz, etc.
+  const result={'__single__':{}};
+  for(const line of lines){
+    // Try patterns: "Key: Value", "Key  Value", "Key | Value"
+    const parts=line.split(/[:·|\t]{1,2}/).map(p=>p.trim());
+    if(parts.length<2)continue;
+    const label=parts[0];
+    const valueStr=parts.slice(1).join(' ').trim();
+    
+    let matched=false;
+    for(const [re,field,fn] of QC_FIELD_MAP){
+      if(re.test(label)){
+        const parsed=fn(valueStr);
+        if(parsed!==null){result['__single__'][field]=parsed;matched=true;}
+        break;
+      }
+    }
+    // Also try inline: "P/E Ratio 44.78" or "Beta 1.09"
+    if(!matched){
+      for(const [re,field,fn] of QC_FIELD_MAP){
+        if(re.test(line)){
+          // Extract first number found after the match
+          const numMatch=line.replace(re,'').match(/([\d,.]+[BMTKbmtk%]?)/);
+          if(numMatch){
+            const parsed=fn(numMatch[1]);
+            if(parsed!==null)result['__single__'][field]=parsed;
+          }
+          break;
+        }
+      }
+    }
+  }
+  return result;
+}
+
+// ── UI functions ──────────────────────────────────────
+function openQC(){
+  document.getElementById('qcOverlay').style.display='flex';
+  document.getElementById('qcPasteArea').value='';
+  document.getElementById('qcResult').style.display='none';
+  document.getElementById('qcErr').style.display='none';
+  document.getElementById('qcApplyBtn').disabled=true;
+  document.getElementById('qcApplyBtn').style.opacity='.5';
+  qcParsed={};
+  // Pre-select existing assets
+  qcSelected=assets.map(a=>({ticker:a.ticker,type:a.type}));
+  updateQCPillsDisplay();
+  updateQCSelectedDisplay();
+}
+function closeQC(){document.getElementById('qcOverlay').style.display='none';}
+
+function toggleQCTicker(el,ticker,type){
+  const idx=qcSelected.findIndex(s=>s.ticker===ticker);
+  if(idx>=0){qcSelected.splice(idx,1);el.classList.remove('selected');}
+  else{qcSelected.push({ticker,type});el.classList.add('selected');}
+  updateQCSelectedDisplay();
+}
+function updateQCPillsDisplay(){
+  // Reset all pills
+  document.querySelectorAll('.ticker-pill').forEach(p=>{p.classList.remove('selected');});
+  // Select matching ones
+  qcSelected.forEach(s=>{
+    document.querySelectorAll('.ticker-pill').forEach(p=>{
+      if(p.textContent.trim()===s.ticker)p.classList.add('selected');
+    });
+  });
+}
+function addQCCustom(){
+  const inp=document.getElementById('qcCustomTicker');
+  const t=inp.value.trim().toUpperCase();
+  const type=document.getElementById('qcCustomType').value;
+  if(!t)return;
+  if(!qcSelected.find(s=>s.ticker===t))qcSelected.push({ticker:t,type});
+  inp.value='';
+  updateQCSelectedDisplay();
+}
+function updateQCSelectedDisplay(){
+  const el=document.getElementById('qcSelectedDisplay');
+  if(!qcSelected.length){el.textContent='';return;}
+  const stocks=qcSelected.filter(s=>s.type==='stock');
+  const etfs=qcSelected.filter(s=>s.type==='etf');
+  let txt='Seleccionados: ';
+  if(stocks.length)txt+=stocks.map(s=>`<span style="font-weight:700;color:#2563EB">${s.ticker}</span>`).join(', ');
+  if(stocks.length&&etfs.length)txt+=' · ';
+  if(etfs.length)txt+=etfs.map(s=>`<span style="font-weight:700;color:#7C3AED">${s.ticker}</span>`).join(', ');
+  el.innerHTML=txt;
+}
+
+let qcParseTimer=null;
+function qcParsePreview(text){
+  clearTimeout(qcParseTimer);
+  qcParseTimer=setTimeout(()=>_qcParsePreview(text),400);
+}
+function _qcParsePreview(text){
+  const errEl=document.getElementById('qcErr');
+  const resEl=document.getElementById('qcResult');
+  if(!text.trim()){resEl.style.display='none';errEl.style.display='none';return;}
+  
+  const parsed=parseRawText(text);
+  const keys=Object.keys(parsed);
+  
+  if(!keys.length||Object.values(parsed).every(v=>!Object.keys(v).length)){
+    errEl.textContent='No se detectaron datos reconocibles. Intenta con la lista que da Claude, o una tabla de Yahoo Finance / Finviz.';
+    errEl.style.display='block';resEl.style.display='none';
+    document.getElementById('qcApplyBtn').disabled=true;
+    document.getElementById('qcApplyBtn').style.opacity='.5';
+    return;
+  }
+  errEl.style.display='none';
+  qcParsed=parsed;
+  
+  // Show detected columns
+  const isSingle=keys[0]==='__single__';
+  const colsEl=document.getElementById('qcColsDetected');
+  if(isSingle){
+    colsEl.innerHTML='<span style="font-size:11px;color:#64748B">Formato: clave-valor (se aplicará a todos los activos seleccionados)</span>';
+  } else {
+    colsEl.innerHTML=keys.map(t=>{
+      const sel=qcSelected.find(s=>s.ticker===t);
+      const isETF=sel?sel.type==='etf':false;
+      return`<span class="qc-col-badge ${isETF?'etf-col':''}">${t}</span>`;
+    }).join('');
+  }
+  
+  // Show preview grid — show first ticker's data
+  const firstData=parsed[keys[0]];
+  const gridEl=document.getElementById('qcResultGrid');
+  const items=Object.entries(firstData).slice(0,16);
+  if(!items.length){
+    errEl.textContent='Se detectaron columnas pero no se encontraron campos reconocibles.';
+    errEl.style.display='block';resEl.style.display='none';return;
+  }
+  gridEl.innerHTML=items.map(([k,v])=>`
+    <div class="qc-result-item">
+      <span class="qc-result-key">${QC_LABELS[k]||k}</span>
+      <span class="qc-result-val">${typeof v==='number'?v.toFixed(2):v}</span>
+    </div>`).join('');
+  
+  const totalFields=Object.values(parsed).reduce((a,v)=>a+Object.keys(v).length,0);
+  const colCount=isSingle?1:keys.length;
+  document.getElementById('qcResultCount').textContent=
+    `${colCount} activo${colCount!==1?'s':''} detectado${colCount!==1?'s':''} · ${totalFields} campo${totalFields!==1?'s':''} en total`;
+  
+  resEl.style.display='block';
+  document.getElementById('qcApplyBtn').disabled=false;
+  document.getElementById('qcApplyBtn').style.opacity='1';
+}
+
+function applyQCData(){
+  if(!qcSelected.length&&Object.keys(qcParsed).length===0)return;
+  const isSingle=Object.keys(qcParsed)[0]==='__single__';
+  
+  if(isSingle){
+    // Apply to all selected assets
+    const data=qcParsed['__single__'];
+    qcSelected.forEach(sel=>{
+      let a=assets.find(x=>x.ticker===sel.ticker);
+      if(!a){a=newAsset(sel.ticker);a.type=sel.type;assets.push(a);}
+      applyDataToAsset(a,data);
+    });
+  } else {
+    // Multi-column: match by ticker
+    Object.entries(qcParsed).forEach(([ticker,data])=>{
+      const selInfo=qcSelected.find(s=>s.ticker===ticker)||{ticker,type:'stock'};
+      let a=assets.find(x=>x.ticker===ticker);
+      if(!a){a=newAsset(ticker);a.type=selInfo.type;assets.push(a);}
+      else a.type=selInfo.type;
+      applyDataToAsset(a,data);
+    });
+    // Also add any selected that weren't in paste
+    qcSelected.forEach(sel=>{
+      if(!assets.find(x=>x.ticker===sel.ticker)){
+        const a=newAsset(sel.ticker);a.type=sel.type;assets.push(a);
+      }
+    });
+  }
+  
+  // Remove default empty asset if we have real ones
+  if(assets.length>1){assets=assets.filter(a=>a.ticker!=='NUEVO');}
+  
+  assets.forEach(a=>computeAutos(a));
+  closeQC();
+  renderCapture();
+  // Force re-render list with new values
+  if(currentMode==='list'){
+    setTimeout(()=>{
+      renderListTable();
+      // Populate all list inputs with current asset data
+      assets.forEach(a=>{
+        const directFields=['ticker','nombre','div','pe','peg','ptarget','pentry','roe','roa','margen','de','beta','cr','icr',
+          'expense_ratio','dividend_yield','ret1y','ret3y','ret5y','ret10y','sharpe','aum','num_holdings','indice','categoria','gestora'];
+        directFields.forEach(field=>{
+          const el=document.getElementById(`li_${a.id}_${field}`);
+          if(el&&a[field]!=null&&a[field]!=='')el.value=a[field];
+        });
+        // Precio and mktcap separately
+        const precioEl=document.getElementById(`li_${a.id}_precio`);
+        if(precioEl&&a.precio)precioEl.value=a.precio;
+        const mktEl=document.getElementById(`li_${a.id}_mktcap`);
+        if(mktEl&&a.mktcap)mktEl.value=a.mktcap;
+        // Historic
+        ['2021','2022','2023','2024','2025'].forEach(y=>{
+          ['revenue','net_income','eps','fcf','deuda'].forEach(f=>{
+            const hEl=document.getElementById(`li_${a.id}_h${y}_${f}`);
+            if(hEl&&a.hist&&a.hist[y]&&a.hist[y][f]!=null&&a.hist[y][f]!=='')hEl.value=a.hist[y][f];
+          });
+        });
+        // Intangibles
+        const intanK2=['brand','moat','innovation','management','dominance','culture'];
+        intanK2.forEach(k=>{
+          const iEl=document.getElementById(`li_${a.id}_intan_${k}`);
+          if(iEl&&intanScores[a.id]&&intanScores[a.id][k]){
+            iEl.value=intanScores[a.id][k];
+          }
+        });
+        // Checklist
+        CHECKLIST.forEach(cl=>{
+          const clEl=document.getElementById(`li_${a.id}_cl_${cl.id}`);
+          if(clEl&&a.checks&&a.checks[cl.id])clEl.value='1';
+        });
+        updateAutoDisplays(a);
+      });
+    },50);
+  }
+  liveUpdate();
+  // Show success
+  setTimeout(()=>{
+    const bar=document.createElement('div');
+    bar.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#1E3A5F;color:#fff;padding:10px 22px;border-radius:8px;font-size:13px;font-weight:700;z-index:500;box-shadow:0 4px 16px rgba(0,0,0,.2)';
+    bar.textContent='✅ Datos aplicados al analizador';
+    document.body.appendChild(bar);
+    setTimeout(()=>bar.remove(),2500);
+  },100);
+}
+
+function applyDataToAsset(a, data){
+  // Direct field mappings
+  const DIRECT=['precio','mktcap','div','pe','peg','pesec','dcf','ptarget','pentry',
+    'roe','roa','margen','fcfy','de','beta','cr','icr','ceps','crev','cfcf','creud','vol',
+    'expense_ratio','dividend_yield','ret1y','ret3y','ret5y','ret10y','sharpe','aum','num_holdings','indice','categoria','gestora',
+    'sector','nombre'];
+  
+  DIRECT.forEach(field=>{
+    if(data[field]!=null&&data[field]!=='')a[field]=data[field];
+  });
+  // Explicit ETF field handling to ensure they stick
+  if(data['sharpe']!=null)a.sharpe=parseFloat(data['sharpe'])||a.sharpe||'';
+  if(data['ret1y']!=null)a.ret1y=parseFloat(data['ret1y'])||a.ret1y||'';
+  if(data['ret3y']!=null)a.ret3y=parseFloat(data['ret3y'])||a.ret3y||'';
+  if(data['ret5y']!=null)a.ret5y=parseFloat(data['ret5y'])||a.ret5y||'';
+  if(data['expense_ratio']!=null)a.expense_ratio=parseFloat(data['expense_ratio'])||a.expense_ratio||'';
+  
+  // Intangible fields
+  const intanKeys=['brand','moat','innovation','management','dominance','culture'];
+  intanKeys.forEach(k=>{
+    const val=data['intan_'+k];
+    if(val!=null&&val>0){
+      if(!intanScores[a.id])intanScores[a.id]={brand:0,moat:0,innovation:0,management:0,dominance:0,culture:0};
+      intanScores[a.id][k]=Math.min(10,Math.max(0,Math.round(val)));
+    }
+  });
+  // Also handle ETF: copy 'div' to 'dividend_yield' if ETF
+  if(a.type==='etf'&&data['div']!=null)a.dividend_yield=data['div'];
+  // And copy 'div' to asset div for stocks
+  if(data['div']!=null)a.div=data['div'];
+  
+  // Checklist fields
+  CHECKLIST.forEach(cl=>{
+    const clKey='cl_'+cl.id;
+    if(data[clKey]!=null){
+      if(!a.checks)a.checks={};
+      a.checks[cl.id]=data[clKey]>=1;
+    }
+  });
+  // Recalculate checkScore after applying checklist
+  let ckTotal=0;
+  CHECKLIST.forEach(cl=>{if(a.checks&&a.checks[cl.id])ckTotal+=cl.pts;});
+  checkScores[a.id]=ckTotal;
+  
+  // Historic fields
+  ['2021','2022','2023','2024','2025'].forEach(y=>{
+    ['revenue','net_income','eps','fcf','deuda'].forEach(f=>{
+      const key=`h${y}_${f}`;
+      if(data[key]!=null){
+        if(!a.hist)a.hist={};
+        if(!a.hist[y])a.hist[y]={};
+        a.hist[y][f]=data[key];
+      }
+    });
+  });
+  
+  // Sync list inputs if in list mode
+  if(currentMode==='list'){
+    Object.keys(data).forEach(k=>{
+      const el=document.getElementById(`li_${a.id}_${k}`);
+      if(el)el.value=data[k];
+      // Historic
+      const hMatch=k.match(/^h(\d{4})_(.+)$/);
+      if(hMatch){
+        const hEl=document.getElementById(`li_${a.id}_h${hMatch[1]}_${hMatch[2]}`);
+        if(hEl)hEl.value=data[k];
+      }
+    });
+  }
+}
+
+// ── INIT ─────────────────────────────────────────────
+assets.push(newAsset('NVDA'));
+renderListTable();
+</script>
+
+<!-- ══ QUICK CAPTURE MODAL ══════════════════════════ -->
+<div class="qc-overlay" id="qcOverlay" style="display:none" onclick="if(event.target===this)closeQC()">
+  <div class="qc-modal">
+    <div class="qc-hdr">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#fff">⚡ Captura Rápida</div>
+        <div style="font-size:11px;color:#C4B5FD;margin-top:2px">Selecciona los activos y pega cualquier tabla — el programa detecta los datos automáticamente</div>
+      </div>
+      <button onclick="closeQC()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">×</button>
+    </div>
+    <div class="qc-body">
+
+      <!-- PASO 1: Seleccionar activos -->
+      <div class="qc-step">
+        <div class="qc-step-title"><span class="qc-step-num">1</span> Selecciona los activos a capturar</div>
+        <div style="font-size:11px;color:#64748B;margin-bottom:10px">Haz clic para seleccionar. Puedes seleccionar varios. También puedes agregar uno personalizado.</div>
+        <div style="font-size:10px;font-weight:700;color:#2563EB;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px">📊 Acciones</div>
+        <div class="ticker-pills" id="qcStockPills">
+          <div class="ticker-pill" onclick="toggleQCTicker(this,'NVDA','stock')">NVDA</div>
+          <div class="ticker-pill" onclick="toggleQCTicker(this,'MSFT','stock')">MSFT</div>
+          <div class="ticker-pill" onclick="toggleQCTicker(this,'AMZN','stock')">AMZN</div>
+          <div class="ticker-pill" onclick="toggleQCTicker(this,'V','stock')">V</div>
+          <div class="ticker-pill" onclick="toggleQCTicker(this,'AAPL','stock')">AAPL</div>
+          <div class="ticker-pill" onclick="toggleQCTicker(this,'GOOGL','stock')">GOOGL</div>
+          <div class="ticker-pill" onclick="toggleQCTicker(this,'META','stock')">META</div>
+          <div class="ticker-pill" onclick="toggleQCTicker(this,'TSLA','stock')">TSLA</div>
+          <div class="ticker-pill" onclick="toggleQCTicker(this,'AMD','stock')">AMD</div>
+          <div class="ticker-pill" onclick="toggleQCTicker(this,'JPM','stock')">JPM</div>
+        </div>
+        <div style="font-size:10px;font-weight:700;color:#7C3AED;margin-bottom:5px;margin-top:10px;text-transform:uppercase;letter-spacing:.5px">📦 ETFs</div>
+        <div class="ticker-pills" id="qcEtfPills">
+          <div class="ticker-pill etf-pill" onclick="toggleQCTicker(this,'QQQM','etf')">QQQM</div>
+          <div class="ticker-pill etf-pill" onclick="toggleQCTicker(this,'FXAIX','etf')">FXAIX</div>
+          <div class="ticker-pill etf-pill" onclick="toggleQCTicker(this,'VNQ','etf')">VNQ</div>
+          <div class="ticker-pill etf-pill" onclick="toggleQCTicker(this,'EWW','etf')">EWW</div>
+          <div class="ticker-pill etf-pill" onclick="toggleQCTicker(this,'SPY','etf')">SPY</div>
+          <div class="ticker-pill etf-pill" onclick="toggleQCTicker(this,'VOO','etf')">VOO</div>
+          <div class="ticker-pill etf-pill" onclick="toggleQCTicker(this,'VTI','etf')">VTI</div>
+          <div class="ticker-pill etf-pill" onclick="toggleQCTicker(this,'SCHD','etf')">SCHD</div>
+          <div class="ticker-pill etf-pill" onclick="toggleQCTicker(this,'VXUS','etf')">VXUS</div>
+          <div class="ticker-pill etf-pill" onclick="toggleQCTicker(this,'AGG','etf')">AGG</div>
+        </div>
+        <div class="qc-custom-input">
+          <input id="qcCustomTicker" placeholder="Ticker personalizado (ej: COST)" maxlength="10" onkeydown="if(event.key==='Enter')addQCCustom()"/>
+          <select id="qcCustomType" style="padding:8px;border:1.5px solid #E2E8F0;border-radius:8px;font-size:12px;outline:none;color:#1E293B">
+            <option value="stock">Acción</option>
+            <option value="etf">ETF</option>
+          </select>
+          <button onclick="addQCCustom()">+ Agregar</button>
+        </div>
+        <div id="qcSelectedDisplay" style="margin-top:8px;font-size:11px;color:#475569;font-weight:500"></div>
+      </div>
+
+      <!-- PASO 2: Pegar datos -->
+      <div class="qc-step">
+        <div class="qc-step-title"><span class="qc-step-num">2</span> Pega la tabla de datos aquí</div>
+        <div style="font-size:11px;color:#64748B;margin-bottom:8px">
+          Funciona con: la lista que te da Claude · tablas de Yahoo Finance · Finviz · Macrotrends · cualquier formato de texto con números.
+          <strong>Selecciona todo el texto de la tabla → Ctrl+C → clic aquí → Ctrl+V</strong>
+        </div>
+        <textarea class="qc-paste-area" id="qcPasteArea" 
+          placeholder="Pega aquí cualquier tabla de datos...
+
+Ejemplo — copia y pega la lista de Claude:
+CAMPO              | NVDA      | MSFT
+Precio ($)         | 220.78    | 392.00
+P/E Ratio (TTM)    | 44.78     | 24.29
+ROE (%)            | 101.49    | 34.01
+...
+
+También funciona con tablas de Yahoo Finance, Finviz, Macrotrends, etc."
+          oninput="qcParsePreview(this.value)"></textarea>
+        
+        <div class="qc-err" id="qcErr"></div>
+        
+        <!-- Preview de lo detectado -->
+        <div class="qc-result" id="qcResult">
+          <div class="qc-result-title">✅ Datos detectados — se aplicarán a los activos seleccionados</div>
+          <div id="qcColsDetected" class="qc-detected-cols"></div>
+          <div id="qcResultGrid" class="qc-result-grid" style="margin-top:10px"></div>
+          <div id="qcResultCount" style="margin-top:8px;font-size:10px;color:#64748B"></div>
+        </div>
+      </div>
+
+      <div class="qc-footer">
+        <button class="btn-qc-cancel" onclick="closeQC()">Cancelar</button>
+        <button class="btn-qc-apply" onclick="applyQCData()" id="qcApplyBtn" disabled style="opacity:.5">
+          ⚡ Aplicar datos al analizador
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
